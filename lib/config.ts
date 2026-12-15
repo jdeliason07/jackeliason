@@ -40,6 +40,21 @@ export type Venture = {
   visit: string;
 };
 
+/** One photo on the About timeline. */
+export type Photo = {
+  /** e.g. "/about/surfing.jpg"; empty shows a frame labelled with `note`. */
+  src: string;
+  /** What the photo shows, for screen readers. */
+  alt: string;
+  /** What belongs in the frame while `src` is empty. */
+  note: string;
+  /** The crop, width / height, e.g. "4 / 5". */
+  ratio: string;
+  size: "l" | "m" | "s";
+};
+
+export type Chapter = { kicker: string; title: string; body: string[]; photos: Photo[] };
+
 export const site = {
   name: "Jack Eliason",
 
@@ -50,16 +65,16 @@ export const site = {
   repository: { owner: "jdeliason07", name: "jackeliason", branch: "main" },
 
   /** The default description used by search engines and link previews. */
-  description: "Essays and ventures by Jack Eliason: Korvo AI, Race Against Cancers, and Vates.",
+  description: "Essays and ventures by Jack Eliason: Korvo Inc., Race Against Cancers, and Vates.",
 
   /** The homepage cover. */
   cover: {
     /** Set vertically along the left edge on wide screens. */
     spine: "Essays and ventures — 2026 / present",
     /** The headline, one entry per line. Keep each line short: the lines are set very large. */
-    statement: ["I’m Jack.", "I build things,", "and write."],
+    statement: ["I’m Jack,", "and I just", "love life."],
     /** Beneath the headline: your name, then one line. */
-    foot: "Founder of Korvo and Race Against Cancers. Co-founder of Vates.",
+    foot: "I’m learning to love better, learn more, and live more fully.",
   },
 
   /** Above the index rows. */
@@ -69,7 +84,7 @@ export const site = {
   ventures: [
     {
       slug: "korvo",
-      name: "Korvo AI",
+      name: "Korvo Inc.",
       label: { rest: "Artificial Intelligence", hover: "Founder" },
       copy: ["Korvo is an AI receptionist for small businesses: it answers the phone after hours."],
       facts: [
@@ -114,8 +129,8 @@ export const site = {
   /** The three figures across the Race Against Cancers panel: a big number, then a small line. */
   raceFigures: [
     { figure: "Nov 7", line: "2026, the first 10K", date: "2026-11-07" },
-    { figure: "102", line: "athletes" },
-    { figure: "100%", line: "of every donation to local families" },
+    { figure: "400+", line: "athletes" },
+    { figure: "$20,000+", line: "raised for local families" },
   ] as { figure: string; line: string; date?: string }[],
 
   /** The line set large beside the Vates wordmark. */
@@ -130,12 +145,65 @@ export const site = {
   /** The About panel. */
   about: {
     label: { rest: "Jack Eliason", hover: "Founder & writer" },
-    /** The large name, set on two lines. */
-    name: ["I’m Jack", "Eliason."],
-    words: [
-      "Founder of Korvo AI and Race Against Cancers. Co-founder of Vates.",
-      "This website is where I keep my essays and the record of what I’m building. The essays are permanent; everything else is a snapshot of the present.",
-    ],
+    /** The large greeting, set on two lines. */
+    name: ["Hey,", "I’m Jack."],
+    words: ["Founder of Korvo Inc. and Race Against Cancers. Co-founder of Vates."],
+    /**
+     * The story under the greeting, told as a timeline that draws itself as you scroll.
+     * Each chapter sits on one side of the line with its photos on the other, alternating.
+     *
+     * Photos: put the files in public/about/ and set `src`, e.g. "/about/surfing.jpg".
+     * Any size works (they're resized for each screen); `ratio` is the frame they're cropped
+     * to, width / height. `size` is how large the photo sits: "l", "m" or "s". Mixing
+     * sizes within a chapter is what scatters them. While `src` is empty the frame shows
+     * what belongs there.
+     */
+    timeline: [
+      {
+        kicker: "San Diego",
+        title: "Where I’m from.",
+        body: ["I was born and raised in San Diego. I grew up surfing and playing rugby."],
+        photos: [
+          { src: "", alt: "Jack surfing", note: "Surfing", ratio: "4 / 5", size: "l" },
+          { src: "", alt: "Jack playing rugby", note: "Rugby", ratio: "1 / 1", size: "s" },
+        ],
+      },
+      {
+        kicker: "Lake Powell",
+        title: "The best place on earth.",
+        body: ["Lake Powell is the best place on earth."],
+        photos: [{ src: "", alt: "Lake Powell", note: "Lake Powell", ratio: "3 / 2", size: "l" }],
+      },
+      {
+        kicker: "What I love",
+        title: "God. People. Building things.",
+        body: ["I love God. I love people. And I love building things."],
+        photos: [
+          { src: "", alt: "Jack with family and friends", note: "Family or friends", ratio: "4 / 5", size: "m" },
+          { src: "", alt: "Jack at work", note: "Building something", ratio: "3 / 4", size: "s" },
+        ],
+      },
+      {
+        kicker: "What I study",
+        title: "Philosophy, history, psychology.",
+        body: [
+          "I’m drawn to philosophy, history, and psychology: how to think, what has already happened, and why people do what they do.",
+        ],
+        photos: [{ src: "", alt: "Jack reading", note: "Reading or studying", ratio: "4 / 3", size: "m" }],
+      },
+      {
+        kicker: "My life’s work",
+        title: "Push the limit.",
+        body: [
+          "My life’s work is to explore my potential by pushing my limits.",
+          "The why behind that work is love: for God, for people, and for life.",
+        ],
+        photos: [
+          { src: "", alt: "Jack pushing his limits", note: "Pushing a limit", ratio: "3 / 4", size: "l" },
+          { src: "", alt: "Jack outdoors", note: "Anything you love", ratio: "1 / 1", size: "s" },
+        ],
+      },
+    ] as Chapter[],
     colophon: "An ongoing record. Established 2026.",
   },
 

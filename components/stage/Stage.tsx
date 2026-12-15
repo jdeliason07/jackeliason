@@ -5,6 +5,7 @@ import type { Essay } from "@/lib/content";
 import { formatMonth, readingMinutes } from "@/lib/format";
 import DraftLabel from "../DraftLabel";
 import StageController from "./StageController";
+import AboutTimeline from "./AboutTimeline";
 import { KorvoWordmark, RaceWordmark, VatesWordmark } from "./Wordmarks";
 
 /**
@@ -288,6 +289,7 @@ function AboutPanel({ index }: { index: number }) {
           )}
         </ul>
       </div>
+      <AboutTimeline chapters={about.timeline} />
       <div className="about-record">
         <section className="about-passage" aria-labelledby="about-building">
           <div className="entry">

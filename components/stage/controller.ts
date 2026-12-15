@@ -14,6 +14,10 @@ export function startStage(): () => void {
 
   const shell = $(".on-stage");
   if (!shell) return () => {};
+  // The head script drops "js" if this hasn't started after a while (a failed or very slow
+  // download), leaving a plain page. Starting late but before anyone has scrolled, take the
+  // animated stage back: at the top of the page the two look the same.
+  if (!root.classList.contains("js") && scrollY < 8) root.classList.add("js");
   const stage = $(".stage");
   const bar = $(".stage-bar");
   const turn = $<HTMLAnchorElement>(".turn");

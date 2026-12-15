@@ -28,6 +28,9 @@ export function findPlaceholders(): string[] {
     );
   }
 
+  const emptyPhotos = site.about.timeline.flatMap((chapter) => chapter.photos).filter((photo) => !photo.src).length;
+  if (emptyPhotos) found.push(`lib/config.ts  ${emptyPhotos} About photos have no src yet (files go in public/about/)`);
+
   const templateBooks = books.filter((book) => book.placeholder).length;
   const templateSongs = songs.filter((song) => song.placeholder).length;
   if (templateBooks || templateSongs) {
