@@ -3,13 +3,13 @@ import { notFound } from "next/navigation";
 import DraftLabel from "@/components/DraftLabel";
 import EditButton from "@/components/EditButton";
 import JsonLd from "@/components/JsonLd";
+import PageShell from "@/components/PageShell";
 import Prose from "@/components/Prose";
 import ReadingProgress from "@/components/ReadingProgress";
 import SubscribeForm from "@/components/SubscribeForm";
-import { newsletterEnabled, site } from "@/lib/config";
+import { site } from "@/lib/config";
 import { getEssay, getEssays, renderEssay } from "@/lib/content";
-import { essayHand } from "@/lib/fonts";
-import { formatDate } from "@/lib/format";
+import { formatDate, readingMinutes } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
 /** Every essay is generated at build time; any other slug is a 404. */
@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/essays/[slug]">):
   });
 }
 
+/** One essay: the date and length, the title, the summary set as a pull quote, then the text. */
 export default async function EssayPage({ params }: PageProps<"/essays/[slug]">) {
   const essay = getEssay((await params).slug);
   if (!essay) notFound();
@@ -37,7 +38,7 @@ export default async function EssayPage({ params }: PageProps<"/essays/[slug]">)
   const url = `${site.url}/essays/${essay.slug}`;
 
   return (
-    <>
+    <PageShell back={{ href: "/essays", name: "Essays" }}>
       <ReadingProgress />
       <JsonLd
         data={{
@@ -53,36 +54,35 @@ export default async function EssayPage({ params }: PageProps<"/essays/[slug]">)
           author: { "@type": "Person", name: site.name, url: site.url },
         }}
       />
-
-      <article className={essayHand.variable}>
-        <header className="mb-12 text-center">
-          <p className="smallcaps flex flex-wrap items-baseline justify-center gap-x-2">
+      <article className="page essay">
+        <p className="marker">Essay</p>
+        <div className="essay-col">
+          <p className="meta">
             <time dateTime={essay.date}>{formatDate(essay.date)}</time>
             {essay.updated && (
               <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Updated <time dateTime={essay.updated}>{formatDate(essay.updated)}</time>
-                </span>
+                {" · Updated "}
+                <time dateTime={essay.updated}>{formatDate(essay.updated)}</time>
               </>
             )}
-            {essay.draft && <DraftLabel className="ml-2" />}
+            {` · ${readingMinutes(essay.body)} min`}
+            {essay.draft && (
+              <>
+                {" "}
+                <DraftLabel />
+              </>
+            )}
           </p>
-          <h1 className="mt-4 font-hand text-[3rem] leading-[1.1] text-balance sm:text-[4.5rem]">
-            {essay.title}
-          </h1>
-        </header>
-        <div className="surface">
-          <Prose html={html} className="dropcap prose-hand" />
+          <h1 className="memo-title">{essay.title}</h1>
+          <blockquote className="pull">{essay.summary}</blockquote>
+          <Prose html={html} className="entry" />
+          <SubscribeForm />
+          <p className="out">
+            <a href="/essays">Back to essays</a>
+          </p>
         </div>
       </article>
-
-      {newsletterEnabled() && (
-        <section aria-label="Subscribe" className="mt-16">
-          <SubscribeForm />
-        </section>
-      )}
       <EditButton slug={essay.slug} />
-    </>
+    </PageShell>
   );
 }

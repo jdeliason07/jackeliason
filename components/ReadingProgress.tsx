@@ -2,36 +2,46 @@
 
 import { useEffect, useRef } from "react";
 
-/** A rubric-red hairline across the top of the viewport that fills as an essay is read. */
+/**
+ * A sage line across the top of the screen that fills as an essay is read. It runs from the
+ * start of the essay (`.essay-col`) to its end, and stays hidden when the essay fits the screen.
+ */
 export default function ReadingProgress() {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const line = bar.current;
+    const essay = document.querySelector(".essay-col");
+    if (!line || !essay || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let start = 0;
+    let distance = 0;
     let frame = 0;
-    const update = () => {
+    const draw = () => {
       frame = 0;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 1;
-      if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
+      const value = distance > 0 ? Math.min(1, Math.max(0, (window.scrollY - start) / distance)) : 0;
+      line.style.transform = `scaleX(${value})`;
+    };
+    const measure = () => {
+      const box = essay.getBoundingClientRect();
+      start = Math.max(0, box.top + window.scrollY - window.innerHeight * 0.25);
+      distance = box.bottom + window.scrollY - window.innerHeight - start;
+      line.hidden = distance <= 0;
+      draw();
     };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(draw);
     };
-    schedule();
+    const resize = new ResizeObserver(measure);
+    resize.observe(essay);
+    window.addEventListener("resize", measure);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
     return () => {
+      resize.disconnect();
+      window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
   }, []);
 
-  return (
-    <div
-      ref={bar}
-      aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-30 h-[2px] origin-left scale-x-0 bg-accent"
-    />
-  );
+  return <div ref={bar} className="progress" aria-hidden="true" />;
 }

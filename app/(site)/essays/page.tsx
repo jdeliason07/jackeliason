@@ -1,5 +1,5 @@
 import EditButton from "@/components/EditButton";
-import EssayList from "@/components/EssayList";
+import Stage from "@/components/stage/Stage";
 import { site } from "@/lib/config";
 import { getEssays } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
@@ -10,11 +10,11 @@ export const metadata = pageMetadata({
   path: "/essays",
 });
 
+/** The homepage, with the Essays panel open. */
 export default function EssaysPage() {
   return (
     <>
-      <h1 className="mb-12 text-center font-display text-[3.5rem] leading-[1.02] sm:text-[5rem]">Essays</h1>
-      <EssayList essays={getEssays()} />
+      <Stage view="essays" essays={getEssays()} />
       <EditButton />
     </>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PasswordForm from "./PasswordForm";
@@ -30,9 +29,6 @@ async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; 
   const response = await fetch(path, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
   return { ok: response.ok, status: response.status, data: await response.json().catch(() => ({})) };
 }
-
-const label = "smallcaps block text-muted";
-const field = "mt-1.5 w-full rounded-xl border border-rule/70 bg-white px-3.5 py-2.5 text-ink focus:border-ink";
 
 /**
  * Write a new essay or edit one. Saving commits the Markdown file to the repository,
@@ -164,12 +160,12 @@ export default function Editor() {
     setState("locked");
   }
 
-  if (state === "checking") return <p className="text-center italic">Opening the editor…</p>;
+  if (state === "checking") return <p className="studio-note">Opening the editor…</p>;
 
   if (state === "locked") {
     return (
-      <div className="surface mx-auto max-w-[28rem]">
-        {error && <p className="mb-5 text-[0.9375rem] text-ink">{error.message}</p>}
+      <div className="password-card">
+        {error && <p className="studio-alert">{error.message}</p>}
         <PasswordForm
           onSignedIn={() => {
             setError(null);
@@ -181,11 +177,11 @@ export default function Editor() {
   }
 
   return (
-    <form onSubmit={save} className="surface">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="min-w-[14rem] flex-1">
-          <span className={label}>Essay</span>
-          <select className={field} value={editing ? draft.slug : ""} onChange={(event) => pick(event.target.value)}>
+    <form onSubmit={save}>
+      <div className="studio-head">
+        <label>
+          <span>Essay</span>
+          <select value={editing ? draft.slug : ""} onChange={(event) => pick(event.target.value)}>
             <option value="">New essay</option>
             {essays.map((essay) => (
               <option key={essay.slug} value={essay.slug}>
@@ -195,80 +191,77 @@ export default function Editor() {
             ))}
           </select>
         </label>
-        <button type="button" onClick={signOut} className="smallcaps cursor-pointer pb-3 text-muted hover:text-ink">
+        <button type="button" onClick={signOut} className="quiet">
           Sign out
         </button>
       </div>
 
-      <label className="mt-6 block">
-        <span className={label}>Title</span>
-        <input required className={`${field} font-display text-[1.5rem]`} value={draft.title} onChange={(event) => change("title", event.target.value)} />
+      <label>
+        <span>Title</span>
+        <input required value={draft.title} onChange={(event) => change("title", event.target.value)} />
       </label>
 
-      <label className="mt-5 block">
-        <span className={label}>URL</span>
-        <div className="mt-1.5 flex items-center rounded-xl border border-rule/70 bg-white pl-3.5 text-muted focus-within:border-ink">
-          <span className="shrink-0 text-[0.9375rem]">/essays/</span>
+      <label>
+        <span>URL</span>
+        <span className="studio-slug">
+          /essays/
           <input
             required
             readOnly={editing}
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             title="Lowercase letters, numbers, and single hyphens"
-            className="min-w-0 flex-1 rounded-r-xl bg-transparent py-2.5 pr-3.5 text-ink read-only:text-muted"
             value={draft.slug}
             onChange={(event) => {
               setSlugEdited(true);
               change("slug", event.target.value);
             }}
           />
-        </div>
-        {editing && <span className="mt-1 block text-[0.8125rem] text-muted italic">An essay keeps its URL, so links to it never break.</span>}
+        </span>
+        {editing && <span className="studio-note">An essay keeps its URL, so links to it never break.</span>}
       </label>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
-        <label className="block">
-          <span className={label}>Date</span>
-          <input type="date" required className={field} value={draft.date} onChange={(event) => change("date", event.target.value)} />
+      <div className="studio-pair">
+        <label>
+          <span>Date</span>
+          <input type="date" required value={draft.date} onChange={(event) => change("date", event.target.value)} />
         </label>
-        <label className="block">
-          <span className={label}>Updated (optional)</span>
-          <input type="date" className={field} value={draft.updated} min={draft.date} onChange={(event) => change("updated", event.target.value)} />
+        <label>
+          <span>Updated (optional)</span>
+          <input type="date" value={draft.updated} min={draft.date} onChange={(event) => change("updated", event.target.value)} />
         </label>
       </div>
 
-      <label className="mt-5 block">
-        <span className={label}>Summary</span>
+      <label>
+        <span>Summary</span>
         <input
           required
-          className={field}
-          placeholder="One line for search results, link previews, and RSS"
+          placeholder="One line: the pull quote under the title, and the text for search results, link previews, and RSS"
           value={draft.summary}
           onChange={(event) => change("summary", event.target.value)}
         />
       </label>
 
-      <label className="mt-5 block">
-        <span className={label}>Essay</span>
+      <label>
+        <span>Essay</span>
         <textarea
           required
           rows={18}
-          className={`${field} min-h-[24rem] resize-y font-hand text-[1.125rem] leading-[1.9]`}
           placeholder="Write in Markdown: ## for a section, *emphasis*, [a link](https://example.com), > a quote."
           value={draft.body}
           onChange={(event) => change("body", event.target.value)}
         />
       </label>
 
-      <label className="mt-5 flex items-center gap-2.5 text-[0.9375rem]">
-        <input type="checkbox" checked={draft.draft} onChange={(event) => change("draft", event.target.checked)} className="size-4 accent-ink" />
+      <label className="check">
+        <input type="checkbox" checked={draft.draft} onChange={(event) => change("draft", event.target.checked)} />
         Draft: keep it off the live site
       </label>
 
       {error && (
-        <div role="alert" className="mt-6 rounded-xl bg-ink/5 px-4 py-3 text-[0.9375rem]">
+        <div role="alert" className="studio-alert">
           <p>{error.message}</p>
           {error.problems && (
-            <ul className="mt-2 list-disc pl-5">
+            <ul>
               {error.problems.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -278,24 +271,16 @@ export default function Editor() {
       )}
 
       {saved && (
-        <p role="status" className="mt-6 rounded-xl bg-ink/5 px-4 py-3 text-[0.9375rem]">
+        <p role="status" className="studio-alert">
           {saved.draft ? "Saved as a draft. It stays off the live site." : "Published."} The site updates in about a minute
           {saved.draft ? "." : ": "}
-          {!saved.draft && (
-            <Link href={`/essays/${saved.slug}`} className="link">
-              /essays/{saved.slug}
-            </Link>
-          )}
+          {!saved.draft && <a href={`/essays/${saved.slug}`}>/essays/{saved.slug}</a>}
         </p>
       )}
 
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <span className="text-[0.8125rem] text-muted italic">{dirty ? "Unsaved changes" : editing ? "Saved" : ""}</span>
-        <button
-          type="submit"
-          disabled={Boolean(busy)}
-          className="smallcaps cursor-pointer rounded-full bg-ink px-6 py-2.5 text-white disabled:opacity-60"
-        >
+      <div className="studio-actions">
+        <span className="studio-note">{dirty ? "Unsaved changes" : editing ? "Saved" : ""}</span>
+        <button type="submit" disabled={Boolean(busy)}>
           {busy ?? (draft.draft ? "Save draft" : "Publish")}
         </button>
       </div>

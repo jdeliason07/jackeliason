@@ -48,12 +48,12 @@ export async function ogImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "88px 96px",
-          backgroundColor: "#FAFAFA",
+          backgroundColor: "#4A5E4C",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
           {date && (
-            <div style={{ fontFamily: "Inter", fontSize: 28, color: "#666666", marginBottom: 28 }}>
+            <div style={{ fontFamily: "Inter", fontSize: 28, color: "rgba(255,255,255,0.75)", marginBottom: 28 }}>
               {date}
             </div>
           )}
@@ -64,7 +64,7 @@ export async function ogImage({
               fontSize: titleSize(title),
               lineHeight: 1.12,
               letterSpacing: "-0.01em",
-              color: "#111111",
+              color: "#FFFFFF",
               maxHeight: date ? 340 : 390,
               overflow: "hidden",
               lineClamp: date ? 5 : 6,
@@ -74,7 +74,7 @@ export async function ogImage({
           </div>
         </div>
         {byline && (
-          <div style={{ fontFamily: "Inter", fontSize: 28, color: "#666666" }}>
+          <div style={{ fontFamily: "Inter", fontSize: 28, color: "rgba(255,255,255,0.75)" }}>
             {`${site.name} · ${domain}`}
           </div>
         )}

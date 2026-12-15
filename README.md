@@ -2,7 +2,7 @@
 
 The personal site and essay ledger of Jack Eliason. The essays are the permanent record; everything else is a snapshot of the present.
 
-Next.js (App Router), TypeScript, and Tailwind CSS. Every page is generated at build time from Markdown in `content/`. There is no database or CMS: essays are files in the repository, written in an editor or on the site itself (see [Writing from the site](#writing-from-the-site)).
+Next.js (App Router), TypeScript, and plain CSS (`app/(site)/site.css`). Every page is generated at build time from Markdown in `content/`. There is no database or CMS: essays are files in the repository, written in an editor or on the site itself (see [Writing from the site](#writing-from-the-site)).
 
 ## Local development
 
@@ -18,13 +18,14 @@ npm run lint
 ```
 
 ```
-app/(site)/       the site's routes and root layout: /, /essays, /essays/[slug], /now, /library, /write
+app/(site)/       the site's routes and root layout: /, /projects, /essays, /about, /essays/[slug], /now, /library, /write
 app/(meros)/     Meros, the private habit game at /meros (its own root layout; see "Meros" below)
 app/              shared: rss.xml, sitemap, robots, icons, editor API, global 404
-components/       Header, Footer, EssayList, SubscribeForm, Prose (components/meros: the game's UI)
+components/stage/ the home page: cover, index, and the full-screen panels (Stage.tsx), and the script that drives them (controller.ts)
+components/       PageShell (nav and footer of inner pages), SubscribeForm, Prose (components/meros: the game's UI)
 content/essays/   one Markdown file per essay
 content/now.md    the Now page
-lib/config.ts     identity, ventures, links, newsletter: edit this, not components
+lib/config.ts     identity, cover, ventures, about, links, newsletter: edit this, not components
 lib/content.ts    loads and validates content
 assets/fonts/     fonts for preview images
 ```
@@ -47,9 +48,9 @@ assets/fonts/     fonts for preview images
 3. Write the essay in Markdown below the frontmatter.
 4. Commit and push to `main`. Vercel builds and deploys it.
 
-Nothing else needs registering. The essay appears on the homepage (five most recent), the archive, the RSS feed, and the sitemap, and gets its own preview image.
+Nothing else needs registering. The essay appears in the Essays panel, the RSS feed, and the sitemap, and gets its own preview image.
 
-The `summary` is used for search descriptions, link previews, and RSS. It is not shown on the page.
+The `summary` is the excerpt in the Essays panel and the pull quote under the essay's title, and is used for search descriptions, link previews, and RSS.
 
 **Writing.** Start sections at `##`; the title is already the page's heading. Supported: headings, emphasis, links, block quotes, lists, horizontal rules (`---`), code blocks, tables, and footnotes:
 
@@ -76,7 +77,7 @@ The build fails if an image is missing, and sizes each image so it never shifts 
 
 ### Drafts
 
-Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** label so you can preview them. Production builds leave them out completely: no page, no preview image, and absent from the homepage, archive, RSS, and sitemap. Delete the line (or set `draft: false`) to publish.
+Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** label so you can preview them. Production builds leave them out completely: no page, no preview image, and absent from the Essays panel, RSS, and sitemap. Delete the line (or set `draft: false`) to publish.
 
 ## Writing from the site
 
@@ -96,10 +97,10 @@ Until both are set, the + still appears, and the password prompt explains what's
 
 ## The Library
 
-`/library` shows books you've read and music you love as two carousels: the centre item largest, one smaller and angled on each side; scroll or swipe sideways for more. Edit the lists in `lib/library.ts`:
+`/library` shows books you've read and music you love as two numbered, ruled lists. Edit them in `lib/library.ts`:
 
-- **Books:** `{ title, author, cover }`. `cover` is an image in `public/library/books/` (2:3, about 600px wide), e.g. `cover: "/library/books/walden.jpg"`. A book without a cover gets one set in type.
-- **Songs:** `{ title, artist }`. Each becomes a white record reading "TITLE · ARTIST ·" around it as it spins.
+- **Books:** `{ title, author }`
+- **Songs:** `{ title, artist }`
 
 The build warns while the template entries (marked `placeholder`) remain.
 
@@ -117,11 +118,13 @@ Edit `content/now.md` and change `updated` to today's date. The page renders wha
 
 Everything about identity lives in `lib/config.ts`: name, description, email, ventures, social links, X handle, podcast, and newsletter. Components read from it; you should never need to edit a component to change who the site is about.
 
-**Backdrop.** `public/backdrop.webp` is the blurred sky-and-wood image fixed behind every page; the reeded-glass stripes over it are CSS (`.backdrop` in `app/globals.css`).
+**The home page** is one scroll-driven stage. `/` opens on the cover (`cover`: the spine line, the `statement`, one array entry per line, and the `foot`). Scrolling turns it to the index (`/projects`): one row per venture, then Essays, then About. Each row opens a full-screen panel and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/essays`, `/about`), so every panel can be linked to directly; Escape or **Close** returns to the index.
 
-**Title page.** `tagline` is the line under the name on the homepage, one array entry per line.
+A venture's `label` is the line above its name in the index (`rest`, swapping to `hover` on hover), `copy` is the panel's paragraphs, and `facts` the term/detail rows. The wordmarks and drawings in each panel are SVG in `components/stage/` (`Wordmarks.tsx`, `Stage.tsx`); a new venture needs its own panel there. `raceFigures` are the three figures in the Race Against Cancers panel, `vatesLine` the line in the Vates panel, and `about` the About panel's name, paragraphs, and colophon.
 
-**The homepage's buttons.** The latest essay and each venture are buttons in one row. At rest a button shows only the essay's title or the venture's logo; hovered (or focused with the keyboard) it widens to 40% of the page and shows its blurb. On touch screens and narrow windows every button shows its blurb. A venture's `blurb` says what it is and `detail` gives the facts (in the accent); the essay button uses the essay's `summary` and date. Logo files live in `public/ventures/` (transparent WebP or PNG, about three times the display size). In each venture's `logo`, `width` and `height` are the file's pixel size and `displayHeight` is its height on the page.
+**Colour.** The accent is dark sage, `--sage` and its variants at the top of `app/(site)/site.css`; each venture panel sets its own background there too.
+
+Without JavaScript the stage falls back to an ordinary page: the cover, the index, and each panel in turn.
 
 Values still needing your input are marked `TODO:`. Search for `TODO:` to find them. Placeholder text in the config is wrapped in `placeholder("...")`; replace the whole call with a plain string.
 
@@ -129,7 +132,7 @@ Values still needing your input are marked `TODO:`. Search for `TODO:` to find t
 
 ## Newsletter
 
-The subscribe form is a plain HTML form that posts directly to your provider: no script, no iframe. It appears at the end of every essay and on the homepage, and nowhere until configured.
+The subscribe form is a plain HTML form that posts directly to your provider: no script, no iframe. It appears at the end of every essay, and nowhere until configured.
 
 Choose a provider that accepts a plain form post, then set two values in `lib/config.ts`:
 
@@ -189,7 +192,7 @@ Push any commit to `main`, then open Vercel → project → **Deployments**. A n
 
 ## Meros (the /meros tab)
 
-**Meros** (pronounced *MAY-ross*) is a private, single-user, mobile-first habit RPG at `/meros`, linked from the site's nav. The name lives in one place, `APP_NAME` in `lib/meros/config.ts`.
+**Meros** (pronounced *MAY-ross*) is a private, single-user, mobile-first habit RPG at `/meros`, linked from the About panel. The name lives in one place, `APP_NAME` in `lib/meros/config.ts`.
 
 *Transform action into victory. The IRL achievement engine.* The look follows the brand playbook: blood red (`#761011`), warm charcoal (`#20201e`), and bone (`#e4e3dd`), with red used as a surface (splash, Today hero, victory) under a tone-on-tone rising-arrow motif. The wordmark is always lowercase **meros** in Exo 2 ExtraBold Italic (OFL, `assets/fonts`), with a speed stroke on the splash; headings are Barlow Condensed caps; body text is Inter. Tokens live in `app/(meros)/meros.css`; `npm run meros:icons` renders the app icons from the wordmark face.
 

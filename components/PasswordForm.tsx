@@ -33,12 +33,12 @@ export default function PasswordForm({ onSignedIn, autoFocus = true }: { onSigne
   }
 
   return (
-    <form onSubmit={submit} className="text-ink">
-      <label htmlFor="editor-password" className="block font-display text-[1.75rem] leading-tight">
-        Password
-      </label>
-      <p className="mt-1 text-[0.9375rem] text-muted italic">Only Jack can write here.</p>
-      <div className="mt-5 flex gap-2">
+    <form onSubmit={submit} className="password studio">
+      <h2>
+        <label htmlFor="editor-password">Password</label>
+      </h2>
+      <p className="studio-note">Only Jack can write here.</p>
+      <div className="password-row">
         <input
           id="editor-password"
           type="password"
@@ -47,18 +47,13 @@ export default function PasswordForm({ onSignedIn, autoFocus = true }: { onSigne
           autoFocus={autoFocus}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="min-w-0 flex-1 rounded-full border border-rule bg-white px-4 py-2 text-ink"
         />
-        <button
-          type="submit"
-          disabled={busy}
-          className="smallcaps shrink-0 cursor-pointer rounded-full bg-ink px-5 py-2 text-white disabled:opacity-60"
-        >
+        <button type="submit" disabled={busy}>
           {busy ? "Checking" : "Unlock"}
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-[0.9375rem] text-ink">
+        <p role="alert" className="studio-alert">
           {error}
         </p>
       )}

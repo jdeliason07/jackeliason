@@ -1,3 +1,4 @@
+import PageShell from "@/components/PageShell";
 import Prose from "@/components/Prose";
 import { site } from "@/lib/config";
 import { getPage, renderPage } from "@/lib/content";
@@ -10,23 +11,25 @@ export const metadata = pageMetadata({
   path: "/now",
 });
 
+/** What I'm focused on now: content/now.md. */
 export default async function NowPage() {
   const page = getPage("now");
   const html = await renderPage(page);
 
   return (
-    <>
-      <header className="mb-12 text-center">
-        <h1 className="font-display text-[3.5rem] leading-[1.02] sm:text-[5rem]">Now</h1>
+    <PageShell back={{ href: "/about", name: "About" }}>
+      <article className="page">
+        <p className="marker">Now</p>
+        <h1>Now</h1>
         {page.updated && (
-          <p className="smallcaps mt-3">
+          <p className="meta">
             Updated <time dateTime={page.updated}>{formatDate(page.updated)}</time>
           </p>
         )}
-      </header>
-      <div className="surface">
-        <Prose html={html} />
-      </div>
-    </>
+        <div className="page-body">
+          <Prose html={html} />
+        </div>
+      </article>
+    </PageShell>
   );
 }

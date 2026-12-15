@@ -1,6 +1,4 @@
-import BookCover from "@/components/BookCover";
-import Coverflow from "@/components/Coverflow";
-import Vinyl from "@/components/Vinyl";
+import PageShell from "@/components/PageShell";
 import { site } from "@/lib/config";
 import { books, songs } from "@/lib/library";
 import { pageMetadata } from "@/lib/metadata";
@@ -11,33 +9,38 @@ export const metadata = pageMetadata({
   path: "/library",
 });
 
-/** Books, then music below: two carousels. The entries live in lib/library.ts. */
+const number = (index: number) => String(index + 1).padStart(2, "0");
+
+function Shelf({ id, title, entries }: { id: string; title: string; entries: { title: string; by: string }[] }) {
+  return (
+    <section className="shelf" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <ol>
+        {entries.map((entry, index) => (
+          <li key={`${entry.title}-${index}`}>
+            <span className="shelf-no" aria-hidden="true">
+              {number(index)}
+            </span>
+            <span className="shelf-title">{entry.title}</span>
+            <span className="shelf-by">{entry.by}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Books, then music: two ruled lists. The entries live in lib/library.ts. */
 export default function LibraryPage() {
   return (
-    <>
-      <h1 className="text-center font-display text-[3.5rem] leading-[1.02] sm:text-[5rem]">Library</h1>
-
-      <section aria-labelledby="books-heading" className="mt-10 sm:mt-14">
-        <h2 id="books-heading" className="smallcaps text-center">
-          Books
-        </h2>
-        <Coverflow label="Books I’ve read" className="coverflow-books">
-          {books.map((book, index) => (
-            <BookCover key={`${book.title}-${index}`} book={book} index={index} />
-          ))}
-        </Coverflow>
-      </section>
-
-      <section aria-labelledby="music-heading" className="mt-16 sm:mt-20">
-        <h2 id="music-heading" className="smallcaps text-center">
-          Music
-        </h2>
-        <Coverflow label="Favorite music" className="coverflow-records">
-          {songs.map((song, index) => (
-            <Vinyl key={`${song.title}-${index}`} song={song} index={index} />
-          ))}
-        </Coverflow>
-      </section>
-    </>
+    <PageShell back={{ href: "/about", name: "About" }}>
+      <article className="page">
+        <p className="marker">Library</p>
+        <h1>Library</h1>
+        <p className="lede">Books I’ve read, and music I love.</p>
+        <Shelf id="books" title="Books" entries={books.map((book) => ({ title: book.title, by: book.author }))} />
+        <Shelf id="music" title="Music" entries={songs.map((song) => ({ title: song.title, by: song.artist }))} />
+      </article>
+    </PageShell>
   );
 }

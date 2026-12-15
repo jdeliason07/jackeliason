@@ -1,5 +1,6 @@
 /**
- * Site configuration: the single source of identity for jackeliason.com.
+ * Site configuration: the single source of identity and copy for jackeliason.com.
+ * Every word on the homepage (the cover, the index, and each panel) comes from here.
  *
  * Every value that still needs your input is marked with "TODO:".
  * Search the project for "TODO:" to find them all. Production builds
@@ -13,7 +14,7 @@ const placeholderText = new Set<string>();
  * plain string, e.g. `description: "Your sentence."`, and the build warning
  * for that value disappears.
  */
-function placeholder(text: string): string {
+export function placeholder(text: string): string {
   placeholderText.add(text);
   return text;
 }
@@ -21,6 +22,23 @@ function placeholder(text: string): string {
 export function isPlaceholder(value: string): boolean {
   return placeholderText.has(value);
 }
+
+/** Two short labels that roll over each other when an index row is hovered: what it is, then your part in it. */
+type Label = { rest: string; hover: string };
+type Fact = { term: string; detail: string };
+
+export type Venture = {
+  /** The panel's address: /#slug. */
+  slug: "korvo" | "race-against-cancers" | "vates";
+  name: string;
+  label: Label;
+  /** The panel's text, one paragraph per entry. */
+  copy: string[];
+  facts: Fact[];
+  url: string;
+  /** The button to the venture's site. */
+  visit: string;
+};
 
 export const site = {
   name: "Jack Eliason",
@@ -31,56 +49,103 @@ export const site = {
   /** Where the in-site editor commits essays (see README.md, "Writing from the site"). */
   repository: { owner: "jdeliason07", name: "jackeliason", branch: "main" },
 
-  /** The homepage's headline. Your name stays in the page title, metadata, and every other page's masthead. */
-  greeting: "I’m Jack.",
+  /** The default description used by search engines and link previews. */
+  description: "Essays and ventures by Jack Eliason: Korvo AI, Race Against Cancers, and Vates.",
 
-  /** The homepage's title-page line under the greeting, one entry per line. */
-  tagline: ["Founder of Korvo and Race Against Cancers.", "Co-founder of vates."],
+  /** The homepage cover. */
+  cover: {
+    /** Set vertically along the left edge on wide screens. */
+    spine: "Essays and ventures — 2026 / present",
+    /** The headline, one entry per line. Keep each line short: the lines are set very large. */
+    statement: ["I’m Jack.", "I build things,", "and write."],
+    /** Beneath the headline: your name, then one line. */
+    foot: "Founder of Korvo and Race Against Cancers. Co-founder of Vates.",
+  },
 
-  // TODO: Replace with the default description used by search engines and link previews.
-  description: placeholder(
-    "Essays by Jack Eliason. Placeholder description; replace it in lib/config.ts.",
-  ),
+  /** Above the index rows. */
+  indexHeading: "Index of the work so far",
 
-  // TODO: Add the address shown as "Email" in the footer. While empty, the link is omitted.
+  /** Current ventures, in index order. Each opens into its own panel on the homepage. */
+  ventures: [
+    {
+      slug: "korvo",
+      name: "Korvo AI",
+      label: { rest: "Artificial Intelligence", hover: "Founder" },
+      copy: ["Korvo is an AI receptionist for small businesses: it answers the phone after hours."],
+      facts: [
+        { term: "Role", detail: "Founder" },
+        { term: "Pricing", detail: "Performance-based — no setup fee, no monthly fee" },
+      ],
+      url: "https://korvo.ai",
+      visit: "Visit Korvo",
+    },
+    {
+      slug: "race-against-cancers",
+      name: "Race Against Cancers",
+      label: { rest: "Nonprofit & Community", hover: "Founder" },
+      copy: [
+        "Race Against Cancers is a 501(c)(3) nonprofit behind a 10K in Provo, Utah: a community run for local families fighting cancer.",
+        "100% of every donation goes to those families.",
+      ],
+      facts: [
+        { term: "Role", detail: "Founder" },
+        { term: "Status", detail: "501(c)(3) nonprofit" },
+      ],
+      url: "https://raceagainstcancers.org",
+      visit: "Visit Race Against Cancers",
+    },
+    {
+      slug: "vates",
+      name: "Vates",
+      label: { rest: "Media & Consumer Brand", hover: "Co-founder" },
+      copy: [
+        "Vates is a media company for people on the fence about chasing their dream.",
+        "Its first piece is No. 01, a glass bottle.",
+      ],
+      facts: [
+        { term: "Role", detail: "Co-founder" },
+        { term: "Product", detail: "No. 01 glass bottle — $49" },
+      ],
+      url: "https://vates.store",
+      visit: "Visit Vates",
+    },
+  ] satisfies Venture[],
+
+  /** The three figures across the Race Against Cancers panel: a big number, then a small line. */
+  raceFigures: [
+    { figure: "Nov 7", line: "2026, the first 10K", date: "2026-11-07" },
+    { figure: "102", line: "athletes" },
+    { figure: "100%", line: "of every donation to local families" },
+  ] as { figure: string; line: string; date?: string }[],
+
+  /** The line set large beside the Vates wordmark. */
+  vatesLine: "For the creators of the world.",
+
+  /** The Essays panel. */
+  essays: {
+    label: "Writing & Reflections",
+    intro: "Essays are the permanent record. Everything else is a snapshot of the present.",
+  },
+
+  /** The About panel. */
+  about: {
+    label: { rest: "Jack Eliason", hover: "Founder & writer" },
+    /** The large name, set on two lines. */
+    name: ["I’m Jack", "Eliason."],
+    words: [
+      "Founder of Korvo AI and Race Against Cancers. Co-founder of Vates.",
+      "This website is where I keep my essays and the record of what I’m building. The essays are permanent; everything else is a snapshot of the present.",
+    ],
+    colophon: "An ongoing record. Established 2026.",
+  },
+
+  // TODO: Add the address shown as "Email" in the About panel and the footer. While empty, the link is omitted.
   email: "",
 
   /** X handle used for link previews (twitter:site and twitter:creator). */
   xHandle: "@jack_d_eliason",
 
-  /**
-   * Current ventures only, in display order. Each renders as a button linking to its site:
-   * the logo alone at rest; hovered or focused, the button widens and shows `blurb`
-   * (what it is) and `detail` (the facts, in the accent). Touch screens show both always.
-   * Logo files live in public/ventures/: `width` and `height` are the file's pixel size,
-   * `displayHeight` its height on the page.
-   */
-  ventures: [
-    {
-      name: "Korvo AI",
-      blurb: "Korvo is an AI receptionist for small businesses: it answers the phone after hours.",
-      detail: "Performance-based pricing · No setup fee · No monthly fee",
-      url: "https://korvo.ai",
-      logo: { src: "/ventures/korvo.webp", width: 321, height: 108, displayHeight: 34 },
-    },
-    {
-      name: "Vates",
-      blurb: "Vates is a media company for people on the fence about chasing their dream. Its first piece is No. 01, a glass bottle.",
-      detail: "No. 01 glass bottle · $49",
-      url: "https://vates.store",
-      logo: { src: "/ventures/vates.webp", width: 250, height: 120, displayHeight: 38 },
-    },
-    {
-      name: "Race Against Cancers",
-      blurb:
-        "Race Against Cancers is a 501(c)(3) nonprofit behind a 10K in Provo, Utah: a community run for local families fighting cancer. 100% of every donation goes to those families.",
-      detail: "First 10K · Nov 7, 2026 · 102 athletes",
-      url: "https://raceagainstcancers.org",
-      logo: { src: "/ventures/race-against-cancers.webp", width: 611, height: 66, displayHeight: 21 },
-    },
-  ],
-
-  /** Shown under "Elsewhere" with rel="me", in this order. */
+  /** Shown in the About panel and the footer, with rel="me", in this order. */
   social: [
     { name: "Instagram", url: "https://www.instagram.com/jack.d.eliason" },
     { name: "YouTube", url: "https://www.youtube.com/@jack.d.eliason" },
@@ -94,7 +159,7 @@ export const site = {
   podcast: "",
 
   /**
-   * Subscribe form. It POSTs directly to your newsletter provider and is
+   * Subscribe form, under each essay. It POSTs directly to your newsletter provider and is
    * hidden everywhere while formAction is empty. See README.md.
    */
   newsletter: {
@@ -105,7 +170,15 @@ export const site = {
   },
 };
 
-/** Social profiles plus the podcast, when set. Used for "Elsewhere" and sameAs. */
+/** Pages of this site listed in the About panel, after the ventures. */
+export const pages = [
+  { href: "/essays", name: "Essays" },
+  { href: "/now", name: "Now" },
+  { href: "/library", name: "Library" },
+  { href: "/meros", name: "Meros" },
+];
+
+/** Social profiles plus the podcast, when set. Used in the About panel, the footer, and sameAs. */
 export function profiles(): { name: string; url: string }[] {
   return site.podcast
     ? [...site.social, { name: "Podcast", url: site.podcast }]
