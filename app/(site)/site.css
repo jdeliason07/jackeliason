@@ -1,7 +1,7 @@
 /*
  * The site's one stylesheet. Two parts:
  *   1. Pages: the essays, Now, Library, the editor, and the 404, ink on white.
- *   2. The stage: the homepage's cover, index, and panels, on dark sage.
+ *   2. The stage: the homepage's cover, index, and panels, on deep green.
  * The stage's base rules read as a plain page; everything under .js turns that page into one
  * fixed composition (components/stage/controller.ts runs it).
  * Meros has its own stylesheet (app/(meros)/meros.css).
@@ -9,11 +9,11 @@
 
 :root {
   color-scheme: light;
-  /* Dark sage: the one accent. Deep for the About panel, bright for small text on pale grounds. */
-  --sage: #4a5e4c;
-  --sage-bright: #4f6853;
-  --sage-deep: #3b4a3d;
-  --sage-rgb: 74, 94, 76;
+  /* Deep green: the one accent. Deep for the About panel, bright for small text on pale grounds. */
+  --sage: #155d33;
+  --sage-bright: #1a6b3c;
+  --sage-deep: #0e4526;
+  --sage-rgb: 21, 93, 51;
   --white: #fff;
   --ink: #171717;
   --navy: #182b42;
@@ -1323,7 +1323,7 @@ html:has(.on-stage)::-webkit-scrollbar {
 .panel-essays {
   --bg: #fdfcf9;
   --fg: var(--sage);
-  --faint: #4d5a4f;
+  --faint: #44594a;
   --line: rgba(var(--sage-rgb), 0.28);
   font-family: var(--serif);
 }

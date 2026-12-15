@@ -308,7 +308,7 @@ export function startStage(): () => void {
   const opening = 700;
   const unfold = "cubic-bezier(.66,0,.12,1)";
   const settle = "cubic-bezier(.22,1,.36,1)";
-  const accent = getComputedStyle(root).getPropertyValue("--sage-rgb").trim() || "74,94,76";
+  const accent = getComputedStyle(root).getPropertyValue("--sage-rgb").trim() || "21,93,51";
 
   const entrances: Record<string, [Keyframe[], number, string]> = {
     lift: [[{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 380, settle],

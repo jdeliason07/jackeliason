@@ -48,7 +48,7 @@ export async function ogImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "88px 96px",
-          backgroundColor: "#4A5E4C",
+          backgroundColor: "#155D33",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
