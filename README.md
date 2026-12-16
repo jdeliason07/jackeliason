@@ -124,7 +124,7 @@ A venture's `label` is the line above its name in the index (`rest`, swapping to
 
 **The About story** (`about.timeline`) is a run of chapters along a line that draws itself as the panel scrolls: each chapter's dot lights as the line reaches it, its words rise in, and its photos open and drift at different speeds. Put photos in `public/about/` and set each one's `src` (e.g. `"/about/surfing.jpg"`); any size works, since they're resized for each screen. `ratio` is the crop (width / height) and `size` (`"l"`, `"m"`, `"s"`) how large it sits; mixing sizes is what scatters them. A photo without a `src` shows a labelled frame, and the build warns until every frame is filled. With reduced motion, the story is still: the line is whole and every chapter in place.
 
-**Colour.** The ground and accent are a dark blue (#0B1D3A), `--blue` and its variants at the top of `app/(site)/site.css`; `--drift` is the lighter blue that wanders across the ground in uneven patches, and `--paper` the essays' sheets. Each venture panel sets its own background there too.
+**Colour.** The ground and accent are a dark blue (#0B1D3A), `--blue` and its variants at the top of `app/(site)/site.css`; `--drift` lays open sea over it (long, lighter swells with faint glints of light), and `--paper` the essays' sheets. Each venture panel sets its own background there too.
 
 Without JavaScript the stage falls back to an ordinary page: the essays, the index, and each panel in turn.
 
