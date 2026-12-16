@@ -67,17 +67,13 @@ export const site = {
   /** The default description used by search engines and link previews. */
   description: "Essays and ventures by Jack Eliason: Korvo Inc., Race Against Cancers, and Vates.",
 
-  /** The homepage cover. */
+  /** The homepage's top left corner, above the essays. */
   cover: {
-    /** Set vertically along the left edge on wide screens. */
-    spine: "Essays and ventures — 2026 / present",
-    /** The headline, one entry per line. Keep each line short: the lines are set very large. */
+    /** The headline, one entry per line. */
     statement: ["I’m Jack,", "and I just", "love life."],
-    /** Beneath the headline: your name, then one line. */
-    foot: "I’m learning to love better, learn more, and live more fully.",
   },
 
-  /** Above the index rows. */
+  /** Above the index rows, in the drawer the round button opens. */
   indexHeading: "Index of the work so far",
 
   /** Current ventures, in index order. Each opens into its own panel on the homepage. */
@@ -136,9 +132,8 @@ export const site = {
   /** The line set large beside the Vates wordmark. */
   vatesLine: "For the creators of the world.",
 
-  /** The Essays panel. */
+  /** The essays: the homepage. */
   essays: {
-    label: "Writing & Reflections",
     intro: "Essays are the permanent record. Everything else is a snapshot of the present.",
   },
 
@@ -243,7 +238,7 @@ export const site = {
 
 /** Pages of this site listed in the About panel, after the ventures. */
 export const pages = [
-  { href: "/essays", name: "Essays" },
+  { href: "/", name: "Essays" },
   { href: "/now", name: "Now" },
   { href: "/library", name: "Library" },
   { href: "/meros", name: "Meros" },

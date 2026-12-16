@@ -1,3 +1,4 @@
+import EditButton from "@/components/EditButton";
 import JsonLd from "@/components/JsonLd";
 import Stage from "@/components/stage/Stage";
 import { profiles, site } from "@/lib/config";
@@ -6,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({ description: site.description, path: "/" });
 
-/** The cover, with the index beneath it. See components/stage/Stage.tsx. */
+/** Every essay, with the index a button away. See components/stage/Stage.tsx. */
 export default function Home() {
   return (
     <>
@@ -20,7 +21,8 @@ export default function Home() {
           sameAs: profiles().map((link) => link.url),
         }}
       />
-      <Stage view="intro" essays={getEssays()} />
+      <Stage view="home" essays={getEssays()} />
+      <EditButton />
     </>
   );
 }

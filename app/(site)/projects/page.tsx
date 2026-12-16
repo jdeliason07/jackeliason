@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
   path: "/projects",
 });
 
-/** The homepage, starting at the index. */
+/** The homepage, with the index open. */
 export default function IndexPage() {
   return <Stage view="index" essays={getEssays()} />;
 }

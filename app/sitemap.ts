@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: site.url, lastModified: latest },
     { url: `${site.url}/projects` },
     { url: `${site.url}/about` },
-    { url: `${site.url}/essays`, lastModified: latest },
     ...essays.map((essay) => ({
       url: `${site.url}/essays/${essay.slug}`,
       lastModified: essay.updated ?? essay.date,

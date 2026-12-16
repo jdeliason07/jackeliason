@@ -18,10 +18,10 @@ npm run lint
 ```
 
 ```
-app/(site)/       the site's routes and root layout: /, /projects, /essays, /about, /essays/[slug], /now, /library, /write
+app/(site)/       the site's routes and root layout: /, /projects, /about, /essays/[slug], /now, /library, /write
 app/(meros)/     Meros, the private habit game at /meros (its own root layout; see "Meros" below)
 app/              shared: rss.xml, sitemap, robots, icons, editor API, global 404
-components/stage/ the home page: cover, index, and the full-screen panels (Stage.tsx), and the script that drives them (controller.ts)
+components/stage/ the home page: the essays, the index drawer, and the full-screen panels (Stage.tsx), and the script that drives them (controller.ts)
 components/       PageShell (nav and footer of inner pages), SubscribeForm, Prose (components/meros: the game's UI)
 content/essays/   one Markdown file per essay
 content/now.md    the Now page
@@ -48,9 +48,9 @@ assets/fonts/     fonts for preview images
 3. Write the essay in Markdown below the frontmatter.
 4. Commit and push to `main`. Vercel builds and deploys it.
 
-Nothing else needs registering. The essay appears in the Essays panel, the RSS feed, and the sitemap, and gets its own preview image.
+Nothing else needs registering. The essay appears in the list on the home page, the RSS feed, and the sitemap, and gets its own preview image.
 
-The `summary` is the excerpt in the Essays panel and the pull quote under the essay's title, and is used for search descriptions, link previews, and RSS.
+The `summary` is the excerpt on the home page and the pull quote under the essay's title, and is used for search descriptions, link previews, and RSS.
 
 **Writing.** Start sections at `##`; the title is already the page's heading. Supported: headings, emphasis, links, block quotes, lists, horizontal rules (`---`), code blocks, tables, and footnotes:
 
@@ -77,11 +77,11 @@ The build fails if an image is missing, and sizes each image so it never shifts 
 
 ### Drafts
 
-Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** label so you can preview them. Production builds leave them out completely: no page, no preview image, and absent from the Essays panel, RSS, and sitemap. Delete the line (or set `draft: false`) to publish.
+Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** label so you can preview them. Production builds leave them out completely: no page, no preview image, and absent from the home page, RSS, and sitemap. Delete the line (or set `draft: false`) to publish.
 
 ## Writing from the site
 
-The **+** in the corner of the Essays page writes a new essay; on an essay's own page it edits that essay. It asks for a password, then opens the editor at `/write`. **Publish** commits the essay to `content/essays/` on `main` through the GitHub API, so Vercel deploys it like any push: it is live about a minute later. Tick **Draft** to save without publishing.
+The **+** in the corner of the home page writes a new essay; on an essay's own page it edits that essay. It asks for a password, then opens the editor at `/write`. **Publish** commits the essay to `content/essays/` on `main` through the GitHub API, so Vercel deploys it like any push: it is live about a minute later. Tick **Draft** to save without publishing.
 
 The editor checks every essay against the same rules as the build before it saves, so it cannot commit an essay that would break a deploy. If an essay changed since you opened it, the save is refused rather than overwriting the newer version. An essay keeps its URL once published, so links to it never break.
 
@@ -118,7 +118,7 @@ Edit `content/now.md` and change `updated` to today's date. The page renders wha
 
 Everything about identity lives in `lib/config.ts`: name, description, email, ventures, social links, X handle, podcast, and newsletter. Components read from it; you should never need to edit a component to change who the site is about.
 
-**The home page** is one scroll-driven stage. `/` opens on the cover (`cover`: the spine line, the `statement`, one array entry per line, and the `foot`). Scrolling turns it to the index (`/projects`): one row per venture, then Essays, then About. Each row opens a full-screen panel and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/essays`, `/about`), so every panel can be linked to directly; Escape or **Close** returns to the index.
+**The home page** is the essays. `/` shows the statement in the top left (`cover.statement`, one array entry per line), then every essay, newest first (`essays.intro` is the line above the list; `/essays` redirects here). The round button in the top right opens the index (`/projects`), a drawer from the right: one row per venture, then About. Each row opens a full-screen panel and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/about`), so every panel can be linked to directly; Escape or **Close** returns to the index, and Escape again closes it.
 
 A venture's `label` is the line above its name in the index (`rest`, swapping to `hover` on hover), `copy` is the panel's paragraphs, and `facts` the term/detail rows. The wordmarks and drawings in each panel are SVG in `components/stage/` (`Wordmarks.tsx`, `Stage.tsx`); a new venture needs its own panel there. `raceFigures` are the three figures in the Race Against Cancers panel, `vatesLine` the line in the Vates panel, and `about` the About panel: the greeting, the line under it, the story, and the colophon.
 
@@ -126,7 +126,7 @@ A venture's `label` is the line above its name in the index (`rest`, swapping to
 
 **Colour.** The accent is a deep green (#155D33), `--sage` and its variants at the top of `app/(site)/site.css`; each venture panel sets its own background there too.
 
-Without JavaScript the stage falls back to an ordinary page: the cover, the index, and each panel in turn.
+Without JavaScript the stage falls back to an ordinary page: the essays, the index, and each panel in turn.
 
 Values still needing your input are marked `TODO:`. Search for `TODO:` to find them. Placeholder text in the config is wrapped in `placeholder("...")`; replace the whole call with a plain string.
 

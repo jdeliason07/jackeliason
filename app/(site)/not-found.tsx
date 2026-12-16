@@ -17,7 +17,7 @@ export function NotFoundBody() {
       <p className="marker">404</p>
       <h1>Not found.</h1>
       <p className="lede">
-        There is nothing at this address. Try the <a href="/projects">index</a> or the <a href="/essays">essays</a>.
+        There is nothing at this address. Try the <a href="/projects">index</a> or the <a href="/">essays</a>.
       </p>
     </div>
   );

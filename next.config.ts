@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   // Meros renamed quests to tasks and the estate to Home; old links and installed shortcuts still land.
   async redirects() {
     return [
+      // The essays are the homepage now.
+      { source: "/essays", destination: "/", permanent: false },
       { source: "/meros/quests", destination: "/meros/tasks", permanent: false },
       { source: "/meros/quests/:path*", destination: "/meros/tasks/:path*", permanent: false },
       { source: "/meros/estate", destination: "/meros", permanent: false },

@@ -1,7 +1,7 @@
 /**
- * The homepage stage (components/stage/Stage.tsx). Scroll position draws the change from the
- * cover to the index, and a row opens in place into its panel. Both run on the browser's own
- * scrolling, history, and Web Animations; nothing here re-renders React.
+ * The homepage stage (components/stage/Stage.tsx). The round button opens the index, a drawer
+ * that grows out of the button as a circle, and a row of the index opens in place into its panel.
+ * Both run on the browser's own history and Web Animations; nothing here re-renders React.
  *
  * startStage() wires everything up and returns a function that takes it all down again.
  */
@@ -15,12 +15,12 @@ export function startStage(): () => void {
   const shell = $(".on-stage");
   if (!shell) return () => {};
   // The head script drops "js" if this hasn't started after a while (a failed or very slow
-  // download), leaving a plain page. Starting late but before anyone has scrolled, take the
-  // animated stage back: at the top of the page the two look the same.
-  if (!root.classList.contains("js") && scrollY < 8) root.classList.add("js");
-  const stage = $(".stage");
+  // download), leaving a plain page. Starting late, take the stage back.
+  root.classList.add("js");
+  const main = $("main", shell);
   const bar = $(".stage-bar");
-  const turn = $<HTMLAnchorElement>(".turn");
+  const menu = $<HTMLAnchorElement>(".menu");
+  const scrim = $(".scrim");
   const directory = $(".directory");
   const heading = $(".directory-heading");
   const items = $$(".item");
@@ -33,247 +33,190 @@ export function startStage(): () => void {
   const { signal } = lifetime;
   const on = (target: EventTarget, type: string, listener: EventListener, options: AddEventListenerOptions = {}) =>
     target.addEventListener(type, listener, { ...options, signal });
-  const timers = new Set<number>();
-  const later = (callback: () => void, ms: number) => {
-    const id = window.setTimeout(() => {
-      timers.delete(id);
-      callback();
-    }, ms);
-    timers.add(id);
-    return id;
+
+  const modified = (event: Event) => {
+    const click = event as MouseEvent;
+    return click.metaKey || click.ctrlKey || click.shiftKey || click.button > 0;
   };
 
-  const cast = {
-    lines: $$(".cover .line"),
-    spine: $(".spine"),
-    foot: $(".cover-foot"),
-    cue: $(".cue"),
-    ground: $(".ground-rule"),
-    heading: $(".line", heading),
-    rows: items.map((item) => ({
-      rule: $(".item-rule", item),
-      no: $(".item-no", item),
-      rise: $(".item-rise", item),
-      ends: [$(".item-label", item), $<SVGElement>(".expand", item)] as (HTMLElement | SVGElement)[],
-    })),
-  };
+  type Spec = { element: Element; frames: Keyframe[]; delay: number; duration: number; easing: string };
+  const unfold = "cubic-bezier(.66,0,.12,1)";
+  const settle = "cubic-bezier(.22,1,.36,1)";
 
-  /* ---------- Cover to index ---------- */
-
-  const part = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
-  const out = (t: number) => 1 - (1 - t) ** 3;
-  const both = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-  const away = (t: number) => t ** 1.7;
-
-  let flow = false;
-  let shown = -1;
-  let target = 0;
-  let frame = 0;
-  let last = 0;
-  let short = 0.05;
-  let direction = 1;
-
-  function draw(p: number) {
-    shown = p;
-    const still = calm.matches;
-    cast.lines.forEach((line, i) => {
-      if (still) line.style.opacity = String(1 - part(p, 0.2, 0.5));
-      else
-        line.style.transform = `translate3d(0,${-4 * both(part(p, 0, 0.15)) - 132 * away(part(p, 0.13 + i * 0.055, 0.4 + i * 0.065))}%,0)`;
-    });
-    const leaving = String(1 - part(p, 0.1, 0.36));
-    cast.spine.style.opacity = leaving;
-    cast.foot.style.opacity = leaving;
-    cast.cue.style.opacity = String(1 - part(p, 0.03, 0.16));
-    // The short line under "Scroll" is the index's last rule, not yet drawn.
-    const reach = both(part(p, 0.04, 0.6));
-    cast.ground.style.transform = `scaleX(${short + (1 - short) * reach})`;
-    cast.ground.style.opacity = String(1 - 0.7 * part(p, 0.55, 0.95));
-
-    const entering = part(p, 0.3, 0.52);
-    if (still) cast.heading.style.opacity = String(part(p, 0.35, 0.55));
-    else cast.heading.style.transform = `translate3d(0,${112 * (1 - out(entering))}%,0)`;
-    cast.rows.forEach((row, i) => {
-      row.rule.style.transform = `scaleX(${still ? 1 : both(part(p, 0.2 + i * 0.045, 0.56 + i * 0.05))})`;
-      row.rule.style.opacity = String(still ? part(p, 0.4, 0.7) : 1);
-      row.no.style.opacity = p === 1 ? "" : String(part(p, 0.32 + i * 0.055, 0.48 + i * 0.06));
-      const t = part(p, 0.34 + i * 0.07, 0.66 + i * 0.083);
-      if (still) row.rise.style.opacity = p === 1 ? "" : String(part(p, 0.45 + i * 0.03, 0.65 + i * 0.03));
-      else row.rise.style.transform = t >= 1 ? "none" : `translate3d(0,${122 * (1 - out(t))}%,0)`;
-      for (const end of row.ends) end.style.opacity = p === 1 ? "" : String(part(p, 0.66 + i * 0.045, 0.82 + i * 0.045));
-    });
-
-    directory.classList.toggle("is-live", p > 0.2);
-    directory.classList.toggle("is-ready", p > 0.9);
-    directory.inert = p < 0.6;
-    face(p > 0.5);
+  // Every part shares one length, so the whole group can turn around at any moment and stay together.
+  function score(specs: Spec[]): Animation[] {
+    const length = Math.max(...specs.map((spec) => spec.delay + spec.duration));
+    return specs.map(({ element, frames, delay, duration, easing }) =>
+      element.animate(frames, { delay, duration, easing, endDelay: length - delay - duration, fill: "both" }),
+    );
   }
-
-  function face(index: boolean) {
-    if (root.classList.contains("at-index") === index) return;
-    root.classList.toggle("at-index", index);
-    turn.setAttribute("href", index ? "/" : "/projects");
-    const [there, back] = $$(".turn-roll span", turn);
-    there.setAttribute("aria-hidden", String(index));
-    back.setAttribute("aria-hidden", String(!index));
-    // A reload or a return from another page comes back to the same state.
-    history.replaceState({ ...history.state, index }, "");
-  }
-
-  const end = () => Math.max(1, root.scrollHeight - innerHeight);
-  const progress = () => Math.min(1, Math.max(0, scrollY / end()));
-
-  function tick(now: number) {
-    const step = Math.min(64, now - last);
-    last = now;
-    const next = shown + (target - shown) * (1 - Math.exp(-step / 55));
-    const arrived = Math.abs(target - next) < 0.0006;
-    draw(arrived ? target : next);
-    frame = arrived ? 0 : requestAnimationFrame(tick);
-  }
-
-  function follow() {
-    if (flow) return face(scrollY > innerHeight * 0.4);
-    if (current) return;
-    const next = progress();
-    if (next !== target) direction = Math.sign(next - target);
-    target = next;
-    if (!frame && target !== shown) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+  function toEnd(animations: Animation[]) {
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = Number(animation.effect?.getComputedTiming().endTime ?? 0);
     }
   }
 
-  // Scrolling that stops part-way is carried to the nearer side in its own direction. Any new input takes over.
-  let glide = 0;
-  const halt = () => {
-    cancelAnimationFrame(glide);
-    glide = 0;
-  };
-  function travel(to: number, done?: () => void) {
-    halt();
-    const from = scrollY;
-    const distance = to - from;
-    if (calm.matches || Math.abs(distance) < 2) {
-      scrollTo(0, to);
-      done?.();
-      return;
-    }
-    const time = 420 + 620 * Math.min(1, Math.abs(distance) / end());
-    const start = performance.now();
-    const move = (now: number) => {
-      const t = Math.min(1, (now - start) / time);
-      scrollTo(0, from + distance * (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2));
-      if (t < 1) glide = requestAnimationFrame(move);
-      else {
-        glide = 0;
-        done?.();
-      }
+  const focusOn = (element: HTMLElement, keyboard = false) =>
+    element.focus({ preventScroll: true, focusVisible: keyboard } as FocusOptions);
+
+  /* ---------- The button and the drawer ---------- */
+
+  type Drawer = { animations: Animation[]; phase: "opening" | "open" | "closing"; token?: object | null };
+  let drawer: Drawer | null = null;
+
+  function drawerSpecs(): Spec[] {
+    const specs: Spec[] = [];
+    const add = (element: Element | null, frames: Keyframe[], delay: number, duration: number, easing = unfold) => {
+      if (element) specs.push({ element, frames, delay, duration, easing });
     };
-    glide = requestAnimationFrame(move);
+    if (calm.matches) {
+      add(directory, [{ opacity: 0 }, { opacity: 1 }], 0, 180, "linear");
+      add(scrim, [{ opacity: 0 }, { opacity: 1 }], 0, 180, "linear");
+      return specs;
+    }
+
+    // The drawer grows out of the button as a circle, and the page behind it steps back.
+    const button = menu.getBoundingClientRect();
+    const box = directory.getBoundingClientRect();
+    const x = button.left + button.width / 2 - box.left;
+    const y = button.top + button.height / 2 - box.top;
+    const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) + 2;
+    const from = button.width / 2 - 4;
+    add(
+      directory,
+      [{ clipPath: `circle(${from}px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }],
+      0,
+      780,
+    );
+    add(scrim, [{ opacity: 0 }, { opacity: 1 }], 0, 520, "linear");
+    add(main, [{ transform: "none" }, { transform: "translateX(-2.5vw) scale(.985)" }], 0, 900, settle);
+
+    // Then the index writes itself in, a row at a time.
+    add($(".line", heading), [{ transform: "translateY(112%)" }, { transform: "none" }], 260, 620, settle);
+    items.forEach((item, i) => {
+      add($(".item-rule", item), [{ transform: "scaleX(0)" }, { transform: "none" }], 240 + i * 70, 760);
+      add($(".item-no", item), [{ opacity: 0 }, { opacity: 1 }], 380 + i * 70, 320, "linear");
+      add($(".item-rise", item), [{ transform: "translateY(122%)" }, { transform: "none" }], 300 + i * 80, 760, settle);
+      for (const end of [$(".item-label", item), $(".expand", item)])
+        add(end, [{ opacity: 0, transform: "translateX(-10px)" }, { opacity: 1, transform: "none" }], 560 + i * 60, 420, settle);
+    });
+    return specs;
   }
-  let touching = false;
-  function rest() {
-    if (flow || current || touching || glide) return;
-    const p = progress();
-    if (p <= 0.1 && direction > 0) return;
-    if (p >= 0.9 && direction < 0) return;
-    if (p > 0.004 && p < 0.996) travel(direction > 0 ? end() : 0);
+
+  function showDrawer(on: boolean) {
+    root.classList.toggle("menu-open", on);
+    main.inert = on;
+    $(".skip").inert = on;
+    directory.inert = !on;
+    menu.setAttribute("aria-expanded", String(on));
+    menu.setAttribute("aria-label", on ? "Close the index" : "Open the index");
+    menu.setAttribute("href", on ? "/" : "/projects");
   }
-  let idle = 0;
-  on(
-    window,
-    "scroll",
-    () => {
-      follow();
-      clearTimeout(idle);
-      if (!glide) idle = later(rest, 220);
-    },
-    { passive: true },
-  );
-  for (const type of ["wheel", "pointerdown", "keydown"]) on(window, type, halt, { passive: true });
-  on(
-    window,
-    "touchstart",
-    () => {
-      touching = true;
-      halt();
-    },
-    { passive: true },
-  );
-  for (const type of ["touchend", "touchcancel"]) {
-    on(
-      window,
-      type,
+
+  function runDrawer(state: Drawer, way: 1 | -1) {
+    const token = (state.token = {});
+    state.phase = way > 0 ? "opening" : "closing";
+    root.classList.toggle("menu-moving", true);
+    for (const animation of state.animations) {
+      animation.updatePlaybackRate(way > 0 ? 1 : -1.4);
+      animation.play();
+    }
+    Promise.all(state.animations.map((animation) => animation.finished)).then(
       () => {
-        touching = false;
-        clearTimeout(idle);
-        idle = later(rest, 180);
+        if (state.token !== token || signal.aborted) return;
+        for (const animation of state.animations) animation.cancel();
+        state.animations = [];
+        root.classList.remove("menu-moving");
+        if (way > 0) state.phase = "open";
+        else {
+          drawer = null;
+          root.classList.remove("menu-shown");
+        }
       },
-      { passive: true },
+      () => {},
     );
   }
 
-  function place(index: boolean) {
-    halt();
-    cancelAnimationFrame(frame);
-    frame = 0;
-    if (flow) {
-      scrollTo(0, index ? directory.offsetTop : 0);
-      return face(index);
+  function openDrawer({ instant = false, keyboard = false } = {}) {
+    if (drawer && drawer.phase !== "closing") return;
+    showDrawer(true);
+    root.classList.add("menu-shown");
+    name(null);
+    if (instant) {
+      if (drawer) for (const animation of drawer.animations) animation.cancel();
+      root.classList.remove("menu-moving");
+      drawer = { animations: [], phase: "open" };
+      return;
     }
-    scrollTo(0, index ? end() : 0);
-    target = index ? 1 : 0;
-    draw(target);
+    if (drawer) runDrawer(drawer, 1);
+    else {
+      drawer = { animations: score(drawerSpecs()), phase: "opening" };
+      runDrawer(drawer, 1);
+    }
+    if (keyboard) focusOn($("a", items[0]), true);
+    else focusOn(heading);
   }
 
-  // A screen too short for the whole index, or very large text, gets the same page scrolling normally.
-  function fit() {
-    const was = flow;
-    const index = root.classList.contains("at-index");
-    root.classList.remove("is-flow");
-    const top =
-      Math.min(...[cast.spine, $(".statement-lines")].map((element) => element.getBoundingClientRect().top)) -
-      stage.getBoundingClientRect().top;
-    const rowsFit = items.every((item) => {
-      const mask = $(".item-mask", item);
-      return mask.offsetTop + mask.offsetHeight <= item.offsetHeight + 8;
-    });
-    flow = top < bar.offsetHeight - 12 || directory.scrollHeight > directory.clientHeight + 2 || !rowsFit;
-    root.classList.toggle("is-flow", flow);
-    short = Math.min(0.5, 72 / Math.max(1, cast.ground.offsetWidth));
-    if (flow) {
-      directory.inert = false;
-      directory.classList.add("is-live", "is-ready");
-      for (const element of stage.querySelectorAll("[style]")) element.removeAttribute("style");
+  function closeDrawer({ instant = false } = {}) {
+    if (!drawer || drawer.phase === "closing") return;
+    showDrawer(false);
+    name(null);
+    const state = drawer;
+    if (instant || calm.matches) {
+      for (const animation of state.animations) animation.cancel();
+      drawer = null;
+      root.classList.remove("menu-shown", "menu-moving");
+      if (!instant) focusOn(menu);
+      return;
     }
-    if (current || shown < 0) return;
-    if (was !== flow || target > 0.999) place(index);
-    else follow();
+    if (!state.animations.length) {
+      state.animations = score(drawerSpecs());
+      toEnd(state.animations);
+    }
+    runDrawer(state, -1);
+    focusOn(menu);
   }
 
-  for (const link of $$<HTMLAnchorElement>("[data-to-index]")) {
+  let leavingMenu = false;
+  function leaveDrawer() {
+    if (!drawer || drawer.phase === "closing") return;
+    if (history.state?.menu && !current) {
+      if (!leavingMenu) {
+        leavingMenu = true;
+        history.back();
+      }
+      return;
+    }
+    history.replaceState({ ...history.state, menu: false, inside: false }, "", "/");
+    closeDrawer();
+  }
+
+  for (const link of $$<HTMLAnchorElement>("[data-menu]")) {
     on(link, "click", (event) => {
-      const click = event as MouseEvent;
-      if (click.metaKey || click.ctrlKey || click.shiftKey) return;
-      click.preventDefault();
-      const index = link !== turn || !root.classList.contains("at-index");
-      const keyboard = click.detail === 0;
-      travel(index ? (flow ? directory.offsetTop : end()) : 0, () => {
-        if (!index || !keyboard) return;
-        if (!flow) {
-          target = 1;
-          draw(1);
-        }
-        $<HTMLAnchorElement>("a", items[0]).focus({ preventScroll: true });
-      });
+      if (modified(event)) return;
+      event.preventDefault();
+      const keyboard = (event as MouseEvent).detail === 0 || link !== menu;
+      if (drawer && drawer.phase !== "closing") leaveDrawer();
+      else {
+        history.pushState({ menu: true }, "", "/projects");
+        openDrawer({ keyboard });
+      }
     });
   }
-  on($(".brand", bar), "click", (event) => {
-    const click = event as MouseEvent;
-    if (click.metaKey || click.ctrlKey || click.shiftKey) return;
-    click.preventDefault();
-    travel(0);
+  on(scrim, "click", leaveDrawer);
+
+  // The button leans toward the pointer.
+  on(menu, "pointermove", (event) => {
+    const pointer = event as PointerEvent;
+    if (pointer.pointerType !== "mouse") return;
+    const box = menu.getBoundingClientRect();
+    menu.style.setProperty("--mx", `${((pointer.clientX - box.left) / box.width - 0.5) * 14}px`);
+    menu.style.setProperty("--my", `${((pointer.clientY - box.top) / box.height - 0.5) * 14}px`);
+  });
+  on(menu, "pointerleave", () => {
+    menu.style.removeProperty("--mx");
+    menu.style.removeProperty("--my");
   });
 
   // The pull follows where the pointer is on the row, from 8 to 16 pixels, and the line starts from there.
@@ -293,7 +236,6 @@ export function startStage(): () => void {
 
   /* ---------- Index to panel ---------- */
 
-  type Spec = { element: Element; frames: Keyframe[]; delay: number; duration: number; easing: string };
   type State = {
     slug: string;
     panel: HTMLElement;
@@ -306,8 +248,6 @@ export function startStage(): () => void {
 
   let current: State | null = null;
   const opening = 700;
-  const unfold = "cubic-bezier(.66,0,.12,1)";
-  const settle = "cubic-bezier(.22,1,.36,1)";
   const accent = getComputedStyle(root).getPropertyValue("--sage-rgb").trim() || "21,93,51";
 
   const entrances: Record<string, [Keyframe[], number, string]> = {
@@ -397,7 +337,6 @@ export function startStage(): () => void {
       if (i !== position) push(other, i < position ? -up : down);
     });
     push(heading, -up);
-    add(cast.ground, [{ translate: "0 0" }, { translate: `0 ${down}px` }], 0, opening);
     add(bar, [{ opacity: 1 }, { opacity: 0 }], 0, 260, "linear");
 
     // The title and its number are the same objects before and after.
@@ -436,15 +375,7 @@ export function startStage(): () => void {
     return specs;
   }
 
-  // Every part shares one length, so the whole group can turn around at any moment and stay together.
-  function score(specs: Spec[]): Animation[] {
-    const length = Math.max(...specs.map((spec) => spec.delay + spec.duration));
-    return specs.map(({ element, frames, delay, duration, easing }) =>
-      element.animate(frames, { delay, duration, easing, endDelay: length - delay - duration, fill: "both" }),
-    );
-  }
-
-  const direct = new Set(["essays", "about"]);
+  const direct = new Set(["about"]);
   const addressOf = (slug: string) => (direct.has(slug) ? `/${slug}` : `/#${slug}`);
   function slugHere(): string | null {
     const path = location.pathname.slice(1);
@@ -459,14 +390,10 @@ export function startStage(): () => void {
   }
 
   function guard(on: boolean) {
-    stage.inert = on;
+    directory.inert = on || !drawer;
     bar.inert = on;
-    $(".skip").inert = on;
     root.classList.toggle("panel-open", on);
   }
-
-  const focusOn = (element: HTMLElement, keyboard = false) =>
-    element.focus({ preventScroll: true, focusVisible: keyboard } as FocusOptions);
 
   function settleOpen(state: State) {
     for (const animation of state.animations) animation.cancel();
@@ -486,7 +413,6 @@ export function startStage(): () => void {
       current = null;
       guard(false);
       root.classList.remove("is-covered");
-      if (!flow) place(true);
       focusOn($("a", state.item), state.keyboard);
     }
   }
@@ -525,8 +451,8 @@ export function startStage(): () => void {
       previous.token = null;
       settleClosed(previous);
     }
-    if (!flow && shown !== 1) place(true);
-    else halt();
+    // A panel always opens out of its row, so the index is open beneath it.
+    if (!drawer || drawer.phase !== "open") openDrawer({ instant: true });
     const state: State = (current = { slug, panel, item, animations: [], phase: "open", keyboard });
     panel.classList.add("is-open");
     panel.scrollTop = 0;
@@ -555,10 +481,7 @@ export function startStage(): () => void {
       if (!calm.matches) state.item.classList.add("is-source");
       state.panel.classList.add("is-moving");
       state.animations = score(specs);
-      for (const animation of state.animations) {
-        animation.pause();
-        animation.currentTime = Number(animation.effect?.getComputedTiming().endTime ?? 0);
-      }
+      toEnd(state.animations);
     }
     run(state, -1);
   }
@@ -573,95 +496,93 @@ export function startStage(): () => void {
       }
       return;
     }
-    history.replaceState({ ...history.state, index: true, inside: false }, "", "/projects");
+    history.replaceState({ ...history.state, menu: false, inside: false }, "", "/projects");
     close();
   }
 
   for (const item of items) {
     on($("a", item), "click", (event) => {
-      const click = event as MouseEvent;
-      if (click.metaKey || click.ctrlKey || click.shiftKey || click.button) return;
-      click.preventDefault();
+      if (modified(event)) return;
+      event.preventDefault();
       if (leaving) return;
       const slug = item.dataset.slug!;
       if (current?.slug === slug && current.phase !== "closing") return;
-      history.pushState({ inside: true, index: true }, "", addressOf(slug));
-      open(slug, { keyboard: click.detail === 0 });
+      history.pushState({ inside: true }, "", addressOf(slug));
+      open(slug, { keyboard: (event as MouseEvent).detail === 0 });
     });
   }
   for (const panel of panels.values()) {
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     on($(".panel-close", panel), "click", (event) => {
-      const click = event as MouseEvent;
-      if (click.metaKey || click.ctrlKey || click.shiftKey) return;
-      click.preventDefault();
-      if (click.detail === 0 && current) current.keyboard = true;
+      if (modified(event)) return;
+      event.preventDefault();
+      if ((event as MouseEvent).detail === 0 && current) current.keyboard = true;
       leave();
     });
   }
   on(window, "keydown", (event) => {
-    if ((event as KeyboardEvent).key !== "Escape" || !current) return;
-    event.preventDefault();
-    current.keyboard = true;
-    leave();
+    if ((event as KeyboardEvent).key !== "Escape") return;
+    if (current) {
+      event.preventDefault();
+      current.keyboard = true;
+      leave();
+    } else if (drawer && drawer.phase !== "closing") {
+      event.preventDefault();
+      leaveDrawer();
+    }
   });
-  on(window, "popstate", () => {
+
+  // Back and forward: the address says what should be showing.
+  function follow() {
     leaving = false;
+    leavingMenu = false;
     const slug = slugHere();
-    if (slug) open(slug);
-    else if (current) close();
-    else name(null);
-  });
+    if (slug) return open(slug);
+    if (location.pathname === "/projects") {
+      if (current) close();
+      openDrawer();
+    } else if (current) {
+      // Straight from a panel to the essays: both go at once.
+      const state = current;
+      state.token = null;
+      settleClosed(state);
+      closeDrawer({ instant: true });
+      focusOn(main);
+    } else closeDrawer();
+    name(null);
+  }
+  on(window, "popstate", follow);
+
   // A page restored from memory can wake with a move half done.
   on(window, "pageshow", (event) => {
     if (!(event as PageTransitionEvent).persisted) return;
     leaving = false;
+    leavingMenu = false;
     if (current && current.phase !== "open") for (const animation of current.animations) animation.finish();
+    if (drawer && drawer.phase !== "open") for (const animation of drawer.animations) animation.finish();
   });
-
-  /* ---------- Start ---------- */
-
-  history.scrollRestoration = "manual";
-  fit();
-  const first = slugHere();
-  place(Boolean(first) || shell.dataset.view !== "intro" || Boolean(history.state?.index));
-  if (first) open(first, { instant: true });
-  shell.classList.add("is-set");
-  const settleScroll = () => {
-    if (current || root.classList.contains("at-index")) {
-      if (!flow) scrollTo(0, end());
-      else if (!current) scrollTo(0, directory.offsetTop);
-    }
-  };
-  if (document.readyState === "complete") requestAnimationFrame(settleScroll);
-  else on(window, "load", settleScroll);
 
   let resizing = 0;
   on(window, "resize", () => {
     cancelAnimationFrame(resizing);
     resizing = requestAnimationFrame(() => {
       if (current && current.phase !== "open") for (const animation of current.animations) animation.finish();
-      fit();
+      if (drawer && drawer.phase !== "open") for (const animation of drawer.animations) animation.finish();
     });
-  });
-  document.fonts?.ready.then(() => {
-    if (!signal.aborted) fit();
   });
   on(calm, "change", () => location.reload());
 
-  // One quiet hint, only for someone who has not moved yet.
-  later(() => {
-    if (shown !== 0 || flow || current || calm.matches || document.hidden) return;
-    const at = (scale: number) => ({ transform: `scaleX(${scale})` });
-    cast.ground.animate([at(short), at(short * 2.6), at(short)], { duration: 1100, easing: "cubic-bezier(.65,0,.35,1)" });
-  }, 2800);
+  /* ---------- Start ---------- */
+
+  showDrawer(false);
+  const first = slugHere();
+  if (first) open(first, { instant: true });
+  else if (shell.dataset.view === "index" || location.pathname === "/projects") openDrawer({ instant: true });
+  shell.classList.add("is-set");
 
   return () => {
     lifetime.abort();
-    for (const id of timers) clearTimeout(id);
-    cancelAnimationFrame(frame);
-    cancelAnimationFrame(glide);
     cancelAnimationFrame(resizing);
     if (current) {
       for (const animation of current.animations) animation.cancel();
@@ -669,8 +590,12 @@ export function startStage(): () => void {
       current.item.classList.remove("is-source");
       current = null;
     }
-    guard(false);
-    root.classList.remove("is-covered", "panel-open", "at-index", "is-flow");
+    if (drawer) for (const animation of drawer.animations) animation.cancel();
+    drawer = null;
+    main.inert = false;
+    directory.inert = false;
+    bar.inert = false;
+    root.classList.remove("is-covered", "panel-open", "menu-open", "menu-shown", "menu-moving");
     shell.classList.remove("is-set");
   };
 }

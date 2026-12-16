@@ -38,7 +38,7 @@ export default async function EssayPage({ params }: PageProps<"/essays/[slug]">)
   const url = `${site.url}/essays/${essay.slug}`;
 
   return (
-    <PageShell back={{ href: "/essays", name: "Essays" }}>
+    <PageShell back={{ href: "/", name: "Essays" }}>
       <ReadingProgress />
       <JsonLd
         data={{
@@ -78,7 +78,7 @@ export default async function EssayPage({ params }: PageProps<"/essays/[slug]">)
           <Prose html={html} className="entry" />
           <SubscribeForm />
           <p className="out">
-            <a href="/essays">Back to essays</a>
+            <a href="/">Back to essays</a>
           </p>
         </div>
       </article>

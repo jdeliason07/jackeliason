@@ -1,9 +1,9 @@
 /*
  * The site's one stylesheet. Two parts:
  *   1. Pages: the essays, Now, Library, the editor, and the 404, ink on white.
- *   2. The stage: the homepage's cover, index, and panels, on deep green.
- * The stage's base rules read as a plain page; everything under .js turns that page into one
- * fixed composition (components/stage/controller.ts runs it).
+ *   2. The stage: the homepage's essays, the index drawer, and the panels, on deep green.
+ * The stage's base rules read as a plain page; everything under .js turns the index into a
+ * drawer and the panels into full-screen sheets (components/stage/controller.ts runs them).
  * Meros has its own stylesheet (app/(meros)/meros.css).
  */
 
@@ -781,62 +781,112 @@ html:has(.on-stage)::-webkit-scrollbar {
   color: var(--sage);
 }
 
-/* Header */
+/* Header: only the round button, in the top right corner */
 .stage-bar {
   position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: calc(1rem + env(safe-area-inset-top)) calc(var(--edge) + env(safe-area-inset-right)) 1rem
-    calc(var(--edge) + env(safe-area-inset-left));
+  top: 0;
+  right: 0;
+  z-index: 5;
+  padding: calc(0.85rem + env(safe-area-inset-top)) calc(var(--edge) - 0.35rem + env(safe-area-inset-right)) 0 0;
   pointer-events: none;
 }
-.stage-bar a {
-  pointer-events: auto;
-}
-.turn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-decoration: none;
-}
-.turn-roll {
-  display: block;
-  height: 1.5em;
-  line-height: 1.5;
-  overflow: clip;
-  text-align: right;
-}
-.turn-roll span {
-  display: block;
-  transition: transform 0.5s var(--settle);
-}
-.turn .glyph {
-  transition: transform 0.5s var(--settle);
-}
-.at-index .turn-roll span {
-  transform: translateY(-100%);
-}
-.at-index .turn .glyph {
-  transform: rotate(180deg);
+.js .stage-bar {
+  position: fixed;
 }
 
-/* Introduction */
-.cover {
+/* The button: a ring of words that turns, around two bars that cross when the index is open */
+.menu {
+  --size: 4.6rem;
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 6.5rem var(--gutter) calc(4.75rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  color: var(--white);
+  text-decoration: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+  translate: var(--mx, 0) var(--my, 0);
+  transition: translate 0.6s var(--settle), scale 0.25s var(--settle);
+}
+.menu:focus-visible {
+  outline-offset: 2px;
+}
+.menu:active {
+  scale: 0.92;
+}
+.menu-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: currentColor;
+  font-family: var(--mono);
+  font-size: 10.4px;
+  font-weight: 500;
+  animation: menu-turn 18s linear infinite;
+  transition: opacity 0.45s var(--settle), scale 0.6s var(--settle);
+}
+.menu-core {
+  position: relative;
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  overflow: clip;
+  transition: box-shadow 0.3s var(--settle), scale 0.5s var(--settle);
+}
+.menu-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--white);
+  transform: scale(0);
+  transition: transform 0.5s var(--settle);
+}
+.menu-bar {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: calc(50% - 0.75px);
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.55s var(--settle), background-color 0.25s;
+}
+.menu-bar-a {
+  transform: translateY(-3.5px);
+}
+.menu-bar-b {
+  transform: translateY(3.5px) scaleX(0.6);
+  transform-origin: right;
+}
+.menu-open .menu-ring {
+  opacity: 0.5;
+  scale: 0.9;
+}
+.menu-open .menu-core {
+  scale: 1.12;
+}
+.menu-open .menu-bar-a {
+  transform: rotate(45deg);
+}
+.menu-open .menu-bar-b {
+  transform: rotate(-45deg);
+  transform-origin: center;
+}
+@keyframes menu-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* The essays: the homepage */
+.home {
+  padding: calc(1.15rem + env(safe-area-inset-top)) calc(var(--edge) + env(safe-area-inset-right))
+    calc(4.5rem + env(safe-area-inset-bottom)) calc(var(--edge) + env(safe-area-inset-left));
 }
 .mask,
 .line {
@@ -847,51 +897,153 @@ html:has(.on-stage)::-webkit-scrollbar {
   padding: 0.1em 0.1em 0.24em;
   margin: -0.1em -0.1em -0.24em;
 }
-.spine {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  margin: 0 0 1.5rem;
-  color: var(--white);
-}
 .statement-lines {
   display: grid;
+  width: fit-content;
   margin: 0;
   font-family: var(--sans);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.98;
-  font-size: min(14.6vw, 4.6rem);
+  font-size: min(7.3vw, 2.3rem);
   white-space: nowrap;
 }
 .settle {
   display: block;
 }
-.cover-foot {
+.ledger {
+  margin-top: clamp(3.5rem, 12vh, 7rem);
+}
+.ledger-head {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin-top: 2rem;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding-bottom: 0.9rem;
   font-family: var(--mono);
   font-size: 0.75rem;
+  line-height: 1.5;
 }
-.cover-foot p {
+.ledger-heading {
+  font: inherit;
   margin: 0;
 }
-.cover-foot p + p {
+.ledger-heading span,
+.ledger-head p {
   color: var(--soft);
 }
-.cue,
-.ground-rule {
+.ledger-head p {
+  margin: 0;
+  max-width: 30ch;
+  text-align: right;
+}
+.ledger-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ledger-entry a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 1fr);
+  grid-template-areas:
+    "no meta"
+    ". title"
+    ". excerpt"
+    ". read";
+  align-items: baseline;
+  padding: 1.25rem 0 1.6rem;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.ledger-rule,
+.ledger-entry a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--hair);
+}
+.ledger-entry a::after {
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--settle);
+}
+.ledger-no,
+.ledger-meta,
+.ledger-read {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.ledger-no {
+  grid-area: no;
+  color: var(--soft);
+}
+.ledger-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  color: var(--soft);
+}
+.ledger-title {
+  grid-area: title;
+  margin-top: 0.75rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-size: clamp(2.1rem, 9vw, 3rem);
+  padding-bottom: 0.08em;
+}
+.ledger-excerpt {
+  grid-area: excerpt;
+  margin-top: 0.6rem;
+  max-width: 38ch;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.ledger-read {
+  grid-area: read;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.ledger-title,
+.ledger-read .glyph {
+  transition: transform 0.4s var(--settle);
+}
+.ledger-none {
+  margin: 0;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hair);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.15;
+}
+.scrim {
   display: none;
 }
 
-/* Index */
+/* Index: below the essays without the script, a drawer from the right with it */
 .directory {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--edge) var(--ground);
+  padding: 3rem var(--edge) var(--ground);
+  background: var(--sage-deep);
 }
 .directory-heading {
   font-family: var(--mono);
@@ -911,6 +1063,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   display: grid;
   grid-auto-rows: 1fr;
   flex: 1;
+  border-bottom: 1px solid var(--hair);
 }
 .item {
   position: relative;
@@ -925,6 +1078,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   align-content: center;
   align-items: baseline;
   row-gap: 0.3rem;
+  padding: 0.9rem 0;
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
@@ -981,7 +1135,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.94;
-  font-size: min(12.2vw, calc((100svh - 8.75rem) / 5 * 0.36));
+  font-size: min(11vw, 3.4rem);
 }
 .item-rise,
 .item-title {
@@ -1319,88 +1473,6 @@ html:has(.on-stage)::-webkit-scrollbar {
   color: var(--sage-bright);
 }
 
-/* Essays: one ink on paper */
-.panel-essays {
-  --bg: #fdfcf9;
-  --fg: var(--sage);
-  --faint: #44594a;
-  --line: rgba(var(--sage-rgb), 0.28);
-  font-family: var(--serif);
-}
-.essays-sheet {
-  display: grid;
-  gap: 2rem;
-  padding-top: 1.5rem;
-}
-.essays-head p {
-  margin: 0;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.2rem;
-  line-height: 1.35;
-  max-width: 22ch;
-  color: var(--ink);
-}
-.essays-entries {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.essays-entry a {
-  display: block;
-  padding: 1.25rem 0 1.75rem;
-  border-top: 1px solid var(--line);
-  text-decoration: none;
-}
-.essays-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0;
-  font-family: var(--mono);
-  font-weight: 400;
-  font-size: 0.75rem;
-  color: var(--faint);
-}
-.essays-entry h3 {
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  font-size: clamp(2.2rem, 9vw, 3.4rem);
-  margin: 0.9rem 0 0.1em;
-  padding-bottom: 0.12em;
-}
-.essays-entry:only-child h3 {
-  font-size: clamp(3.3rem, 16vw, 5rem);
-}
-.essays-excerpt {
-  font-weight: 400;
-  font-size: 1.2rem;
-  line-height: 1.5;
-  color: var(--ink);
-  margin: 0.8rem 0 0;
-  max-width: 34ch;
-}
-.essays-read {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 1.1rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-}
-.essays-read .glyph {
-  transition: transform 0.3s var(--settle);
-}
-.essays-none {
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  line-height: 1.15;
-  font-weight: 400;
-  margin: 0;
-  max-width: 16ch;
-}
-
 /* About: the same sage, a shade deeper */
 .panel-about {
   --bg: var(--sage-deep);
@@ -1715,9 +1787,6 @@ html:has(.on-stage)::-webkit-scrollbar {
   .action:hover .glyph-on {
     transform: translateX(4px);
   }
-  .essays-entry a:hover .glyph {
-    transform: translateX(5px);
-  }
 }
 .action:focus-visible::after {
   transform: none;
@@ -1725,17 +1794,13 @@ html:has(.on-stage)::-webkit-scrollbar {
 
 @media (min-width: 600px) {
   .statement-lines {
-    font-size: min(11vw, max(8.4rem, 8.8vw));
+    font-size: min(5.5vw, max(4.2rem, 4.4vw));
   }
-  .cover-foot {
-    flex-direction: row;
-    gap: 1rem;
-    justify-content: space-between;
-    max-width: 40rem;
-    margin-top: 2.5rem;
+  .menu {
+    --size: 5.5rem;
   }
-  .cover {
-    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  .ledger-title {
+    font-size: clamp(2.6rem, 6vw, 3.6rem);
   }
   .race-figures {
     grid-template-columns: auto auto auto;
@@ -1748,16 +1813,11 @@ html:has(.on-stage)::-webkit-scrollbar {
     font-size: clamp(4rem, 11.5vw, 7rem);
   }
   .item-mask {
-    font-size: min(8.4vw, calc((100svh - 8.75rem) / 5 * 0.46));
+    font-size: min(8.4vw, 4.2rem);
   }
-  .item-title,
   .panel-title {
     max-width: none;
     white-space: nowrap;
-  }
-  .essays-entry:only-child h3 {
-    font-size: clamp(5rem, 15vw, 8rem);
-    max-width: 8ch;
   }
   .about-name {
     font-size: clamp(5rem, 15vw, 9rem);
@@ -1773,49 +1833,54 @@ html:has(.on-stage)::-webkit-scrollbar {
   :root {
     --inset: 1.25rem;
   }
-  .stage-bar,
-  .item {
-    --edge: 1.25rem;
+  .home {
+    padding-top: 1.4rem;
   }
-  .spine {
-    position: absolute;
-    left: 1.25rem;
-    top: 50%;
-    margin: 0;
-    writing-mode: vertical-rl;
-    white-space: nowrap;
-    transform: translateY(-50%);
+  .ledger-entry a {
+    grid-template-columns: calc(var(--gutter) - var(--edge)) 8.5rem minmax(0, 1fr) minmax(13rem, 0.55fr) 5rem;
+    grid-template-areas: "no meta title excerpt read";
+    column-gap: 1.5rem;
+    padding: 1.75rem 0 2rem;
   }
-  .directory-heading {
-    padding-left: calc(var(--gutter) - var(--edge));
+  .ledger-no,
+  .ledger-meta,
+  .ledger-read {
+    font-size: 0.75rem;
+  }
+  .ledger-meta {
+    flex-direction: column;
+  }
+  .ledger-title {
+    margin-top: 0;
+    font-size: clamp(2.4rem, 3.6vw, 4rem);
+  }
+  .ledger-excerpt {
+    margin-top: 0;
+    font-size: 1.05rem;
+  }
+  .ledger-read {
+    margin-top: 0;
+    justify-content: flex-end;
+  }
+  .directory {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
   }
   .item-link {
-    grid-template-columns: calc(var(--gutter) - var(--edge)) minmax(0, 1fr) clamp(11rem, 16vw, 15rem) 2rem;
-    grid-template-rows: auto;
-    align-items: center;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
   }
-  .item-no {
+  .item-no,
+  .item-label {
     font-size: 0.75rem;
   }
   .item-mask {
-    grid-column: 2;
-    grid-row: 1;
-    font-size: min(7vw, calc((100svh - 8rem) / 5 * 0.72));
-  }
-  .item-label {
-    grid-column: 3;
-    grid-row: 1;
-    font-size: 0.75rem;
+    font-size: min(4.2vw, 4.6rem);
   }
   .item-roll span {
     transition: transform 0.35s var(--settle);
   }
   .item-roll span + span {
     display: block;
-  }
-  .expand {
-    grid-column: 4;
-    grid-row: 1;
   }
 
   .panel {
@@ -1924,29 +1989,6 @@ html:has(.on-stage)::-webkit-scrollbar {
     padding-top: 1rem;
   }
 
-  .essays-sheet {
-    grid-template-columns: calc(var(--gutter) - 4.75rem) minmax(0, 1fr) minmax(0, 3fr);
-    gap: 0 2rem;
-    padding-top: min(12vh, 7rem);
-  }
-  .essays-head {
-    grid-column: 2;
-  }
-  .essays-entries,
-  .essays-none {
-    grid-column: 3;
-  }
-  .essays-entry h3 {
-    font-size: clamp(2.6rem, 4.6vw, 5rem);
-  }
-  .essays-entry:only-child h3 {
-    font-size: clamp(4rem, 9.2vw, 10rem);
-    max-width: 8ch;
-  }
-  .essays-excerpt {
-    font-size: 1.35rem;
-  }
-
   .about-open {
     min-height: calc(100svh - 2.5rem - 5.5rem);
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -2006,80 +2048,67 @@ html:has(.on-stage)::-webkit-scrollbar {
   }
 }
 
-/* The fixed composition. .is-flow is the same page on screens too short to hold it, where it scrolls normally. */
-.js:not(.is-flow) .on-stage .track {
-  height: 190vh;
-  height: calc(100svh + 90vh);
-}
-.js:not(.is-flow) .stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: clip;
-}
-.js:not(.is-flow) .stage-bar {
+/* The drawer and the panels, with the script */
+.js .directory {
   position: fixed;
-}
-.js:not(.is-flow) .cover,
-.js:not(.is-flow) .directory {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-}
-.js:not(.is-flow) .directory {
-  padding-top: calc(4.25rem + env(safe-area-inset-top));
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 4;
+  padding-top: calc(6.25rem + env(safe-area-inset-top));
+  padding-right: calc(var(--edge) + env(safe-area-inset-right));
   padding-bottom: calc(var(--ground) + env(safe-area-inset-bottom));
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   visibility: hidden;
 }
-.js:not(.is-flow) .directory.is-live {
+.js .scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background: rgba(3, 26, 13, 0.5);
+  opacity: 0;
+  visibility: hidden;
+}
+.js main {
+  transform-origin: 0 0;
+}
+.js.menu-shown :is(.directory, .scrim) {
   visibility: visible;
 }
-.js:not(.is-flow) .item {
-  min-height: 0;
+.js.menu-shown .scrim {
+  opacity: 1;
 }
-.js .ground-rule {
-  display: block;
-  position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: calc(var(--ground) + env(safe-area-inset-bottom));
-  height: 1px;
+.js.menu-shown main {
+  transform: translateX(-2.5vw) scale(0.985);
+}
+html.menu-shown,
+html.panel-open {
+  overflow: hidden;
+}
+html:is(.menu-shown, .panel-open) .edit-button {
+  visibility: hidden;
+}
+html:has(.on-stage) .edit-button {
   background: var(--white);
-  transform-origin: right;
+  color: var(--sage);
 }
-.js.is-flow .ground-rule {
-  display: none;
-}
-.is-flow .items {
-  border-bottom: 1px solid var(--hair);
-}
-.is-flow .item-mask {
-  font-size: min(4.2rem, max(30px, 7.4vw));
-}
-.is-flow .item-link {
-  padding: 0.9rem 0;
-}
-.is-flow .item-label {
-  height: auto;
-  min-height: 1.5em;
-}
-.js:not(.is-flow) .cue {
-  display: block;
-  position: absolute;
-  right: var(--edge);
-  bottom: calc(var(--ground) + env(safe-area-inset-bottom) + 0.55rem);
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-.is-flow .directory {
-  padding-top: 4.5rem;
+@media (min-width: 900px) {
+  .js .directory {
+    width: min(60rem, 60vw);
+    padding-top: calc(7.25rem + env(safe-area-inset-top));
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    box-shadow: -1px 0 0 var(--hair);
+  }
 }
 
 /* Mid-change, rows ignore the pointer. */
-.directory:not(.is-ready) .item-link {
+.menu-moving .item-link {
   pointer-events: none;
 }
 
@@ -2102,13 +2131,10 @@ html:has(.on-stage)::-webkit-scrollbar {
   overflow: hidden;
   will-change: clip-path;
 }
-html.panel-open {
-  overflow: hidden;
-}
 
 /* Direct addresses wait for the script to place them, and show themselves if it never does. */
-.js .on-stage:not([data-view="intro"]):not(.is-set) .cover,
-.js.deep-link .on-stage:not(.is-set) .cover {
+.js .on-stage:not([data-view="home"]):not(.is-set) main,
+.js.deep-link .on-stage:not(.is-set) main {
   visibility: hidden;
 }
 
@@ -2121,6 +2147,38 @@ html.panel-open {
   .item-label,
   .expand {
     transition: opacity 0.3s var(--settle);
+  }
+  .ledger-entries:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) > :not(.ledger-rule) {
+    opacity: 0.55;
+  }
+  .ledger-entry a > * {
+    transition: opacity 0.35s var(--settle);
+  }
+  .ledger-entry a:hover .ledger-title {
+    transform: translateX(0.75rem);
+  }
+  .ledger-entry a:hover::after {
+    transform: none;
+  }
+  .ledger-entry a:hover .ledger-read .glyph {
+    transform: translateX(6px);
+  }
+  .menu:hover .menu-fill,
+  .menu:focus-visible .menu-fill {
+    transform: none;
+  }
+  .menu:hover .menu-bar,
+  .menu:focus-visible .menu-bar {
+    background: var(--sage);
+  }
+  html:not(.menu-open) .menu:hover .menu-bar-b {
+    transform: translateY(3.5px);
+  }
+  .menu:hover .menu-ring {
+    scale: 1.08;
+  }
+  .menu-open .menu:hover .menu-ring {
+    scale: 0.96;
   }
   .items:has(.item-link:hover, .item-link:focus-visible)
     .item-link:not(:hover, :focus-visible)
@@ -2181,7 +2239,11 @@ html.panel-open {
 .panel.is-moving .panel-bar {
   background: none;
 }
-.js.is-covered :is(.stage, .stage-bar, .directory) {
+.ledger-entry a:focus-visible {
+  outline-width: 1.5px;
+  outline-offset: 0.4rem;
+}
+.js.is-covered :is(main, .stage-bar, .directory, .scrim) {
   visibility: hidden !important;
 }
 :is(.wordmark-vates, .wordmark-race-against-cancers) {
@@ -2210,9 +2272,11 @@ html.panel-open {
     transform: translateY(0.5rem);
   }
 }
-@keyframes arrive-still {
+@keyframes menu-in {
   from {
     opacity: 0;
+    scale: 0.4;
+    rotate: -120deg;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2225,21 +2289,23 @@ html.panel-open {
   .first-entry .mask:nth-child(3) .settle {
     animation-delay: 0.26s;
   }
-  .first-entry .stage-bar > * {
-    animation: arrive-still 0.5s ease-out 0.05s backwards;
+  .first-entry .menu {
+    animation: menu-in 1s var(--settle) 0.3s backwards;
   }
-  .first-entry .spine {
-    animation: arrive-still 0.6s ease-out 0.3s backwards;
+  .first-entry .ledger-head {
+    animation: arrive 0.6s var(--settle) 0.42s backwards;
   }
-  .first-entry .cover-foot p {
-    animation: arrive 0.55s var(--settle) 0.46s backwards;
+  .first-entry .ledger-entry {
+    animation: arrive 0.7s var(--settle) 0.5s backwards;
   }
-  .first-entry .cover-foot p + p {
-    animation-delay: 0.52s;
+  .first-entry .ledger-entry:nth-child(2) {
+    animation-delay: 0.58s;
   }
-  .first-entry .cue span {
-    display: block;
-    animation: arrive 0.5s var(--settle) 0.58s backwards;
+  .first-entry .ledger-entry:nth-child(3) {
+    animation-delay: 0.66s;
+  }
+  .first-entry .ledger-entry:nth-child(n + 4) {
+    animation-delay: 0.74s;
   }
 }
 @media (prefers-reduced-motion: reduce) {

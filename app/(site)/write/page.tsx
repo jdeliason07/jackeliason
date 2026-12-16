@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 /** The in-site editor. Static shell; the editor itself checks the session and talks to app/api/editor. */
 export default function WritePage() {
   return (
-    <PageShell back={{ href: "/essays", name: "Essays" }}>
+    <PageShell back={{ href: "/", name: "Essays" }}>
       <div className="page studio">
         <p className="marker">Studio</p>
         <h1>Write</h1>
