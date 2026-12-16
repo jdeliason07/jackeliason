@@ -1,6 +1,6 @@
 import Stage from "@/components/stage/Stage";
 import { site } from "@/lib/config";
-import { getEssays } from "@/lib/content";
+import { getFullEssays } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -10,6 +10,6 @@ export const metadata = pageMetadata({
 });
 
 /** The homepage, with the index open. */
-export default function IndexPage() {
-  return <Stage view="index" essays={getEssays()} />;
+export default async function IndexPage() {
+  return <Stage view="index" essays={await getFullEssays()} />;
 }

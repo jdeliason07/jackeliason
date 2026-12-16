@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * A sage line across the top of the screen that fills as an essay is read. It runs from the
+ * A blue line across the top of the screen that fills as an essay is read. It runs from the
  * start of the essay (`.essay-col`) to its end, and stays hidden when the essay fits the screen.
  */
 export default function ReadingProgress() {

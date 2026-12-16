@@ -55,6 +55,14 @@ export function getEssay(slug: string): Essay | undefined {
   return getEssays().find((essay) => essay.slug === slug);
 }
 
+/** An essay with its body rendered, for the homepage, where every essay is printed in full. */
+export type FullEssay = Essay & { html: string };
+
+/** Every essay, newest first, with its body rendered. */
+export function getFullEssays(): Promise<FullEssay[]> {
+  return Promise.all(getEssays().map(async (essay) => ({ ...essay, html: await renderEssay(essay) })));
+}
+
 /** Essay body as HTML. Pass baseUrl for absolute links (RSS). */
 export function renderEssay(essay: Essay, baseUrl?: string): Promise<string> {
   return renderMarkdown(essay.body, {

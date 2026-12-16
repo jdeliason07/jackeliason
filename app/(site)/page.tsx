@@ -2,13 +2,13 @@ import EditButton from "@/components/EditButton";
 import JsonLd from "@/components/JsonLd";
 import Stage from "@/components/stage/Stage";
 import { profiles, site } from "@/lib/config";
-import { getEssays } from "@/lib/content";
+import { getFullEssays } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({ description: site.description, path: "/" });
 
 /** Every essay, with the index a button away. See components/stage/Stage.tsx. */
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <JsonLd
@@ -21,7 +21,7 @@ export default function Home() {
           sameAs: profiles().map((link) => link.url),
         }}
       />
-      <Stage view="home" essays={getEssays()} />
+      <Stage view="home" essays={await getFullEssays()} />
       <EditButton />
     </>
   );

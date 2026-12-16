@@ -1,6 +1,6 @@
 /**
- * The homepage stage (components/stage/Stage.tsx). The column on the right edge opens the index,
- * a drawer that widens out of it, and a row of the index opens in place into its panel.
+ * The homepage stage (components/stage/Stage.tsx). The column on the right edge slides the view
+ * left onto the index, a page beside the essays, and a row of the index opens in place into its panel.
  * Both run on the browser's own history and Web Animations; nothing here re-renders React.
  *
  * startStage() wires everything up and returns a function that takes it all down again.
@@ -20,7 +20,6 @@ export function startStage(): () => void {
   const main = $("main", shell);
   const bar = $(".stage-bar");
   const menu = $<HTMLAnchorElement>(".menu");
-  const scrim = $(".scrim");
   const directory = $(".directory");
   const heading = $(".directory-heading");
   const items = $$(".item");
@@ -60,11 +59,13 @@ export function startStage(): () => void {
   const focusOn = (element: HTMLElement, keyboard = false) =>
     element.focus({ preventScroll: true, focusVisible: keyboard } as FocusOptions);
 
-  /* ---------- The button and the drawer ---------- */
+  /* ---------- The column and the index page ---------- */
 
   type Drawer = { animations: Animation[]; phase: "opening" | "open" | "closing"; token?: object | null };
   let drawer: Drawer | null = null;
 
+  // The essays and the index sit side by side, with the column between them. Going to the index
+  // slides all three left together until the column reaches the left edge; going back slides them right.
   function drawerSpecs(): Spec[] {
     const specs: Spec[] = [];
     const add = (element: Element | null, frames: Keyframe[], delay: number, duration: number, easing = unfold) => {
@@ -72,30 +73,23 @@ export function startStage(): () => void {
     };
     if (calm.matches) {
       add(directory, [{ opacity: 0 }, { opacity: 1 }], 0, 180, "linear");
-      add(scrim, [{ opacity: 0 }, { opacity: 1 }], 0, 180, "linear");
       return specs;
     }
+    const shift = innerWidth - bar.getBoundingClientRect().width;
+    const slide = "cubic-bezier(.7,0,.16,1)";
+    const travel = 980;
+    add(main, [{ transform: "none" }, { transform: `translateX(${-shift}px)` }], 0, travel, slide);
+    add(bar, [{ transform: "none" }, { transform: `translateX(${-shift}px)` }], 0, travel, slide);
+    add(directory, [{ transform: `translateX(${shift}px)` }, { transform: "none" }], 0, travel, slide);
 
-    // The column on the right widens into the drawer, and the page behind it steps back.
-    const column = menu.getBoundingClientRect();
-    const box = directory.getBoundingClientRect();
-    add(
-      directory,
-      [{ clipPath: `inset(0px 0px 0px ${Math.max(0, column.left - box.left)}px)` }, { clipPath: "inset(0px 0px 0px 0px)" }],
-      0,
-      760,
-    );
-    add(scrim, [{ opacity: 0 }, { opacity: 1 }], 0, 520, "linear");
-    add(main, [{ transform: "none" }, { transform: "translateX(-2.5vw) scale(.985)" }], 0, 900, settle);
-
-    // Then the index writes itself in, a row at a time.
-    add($(".line", heading), [{ transform: "translateY(112%)" }, { transform: "none" }], 260, 620, settle);
+    // The index writes itself in as it arrives, a row at a time.
+    add($(".line", heading), [{ transform: "translateY(112%)" }, { transform: "none" }], 520, 620, settle);
     items.forEach((item, i) => {
-      add($(".item-rule", item), [{ transform: "scaleX(0)" }, { transform: "none" }], 240 + i * 70, 760);
-      add($(".item-no", item), [{ opacity: 0 }, { opacity: 1 }], 380 + i * 70, 320, "linear");
-      add($(".item-rise", item), [{ transform: "translateY(122%)" }, { transform: "none" }], 300 + i * 80, 760, settle);
+      add($(".item-rule", item), [{ transform: "scaleX(0)" }, { transform: "none" }], 460 + i * 80, 760);
+      add($(".item-no", item), [{ opacity: 0 }, { opacity: 1 }], 620 + i * 80, 320, "linear");
+      add($(".item-rise", item), [{ transform: "translateY(122%)" }, { transform: "none" }], 560 + i * 90, 760, settle);
       for (const end of [$(".item-label", item), $(".expand", item)])
-        add(end, [{ opacity: 0, transform: "translateX(-10px)" }, { opacity: 1, transform: "none" }], 560 + i * 60, 420, settle);
+        add(end, [{ opacity: 0, transform: "translateX(-10px)" }, { opacity: 1, transform: "none" }], 820 + i * 60, 420, settle);
     });
     return specs;
   }
@@ -106,7 +100,7 @@ export function startStage(): () => void {
     $(".skip").inert = on;
     directory.inert = !on;
     menu.setAttribute("aria-expanded", String(on));
-    menu.setAttribute("aria-label", on ? "Close the index" : "Open the index");
+    menu.setAttribute("aria-label", on ? "Back to the essays" : "Go to the index");
     menu.setAttribute("href", on ? "/" : "/projects");
   }
 
@@ -200,7 +194,6 @@ export function startStage(): () => void {
       }
     });
   }
-  on(scrim, "click", leaveDrawer);
 
   // The pull follows where the pointer is on the row, from 8 to 16 pixels, and the line starts from there.
   for (const item of items) {
@@ -231,7 +224,7 @@ export function startStage(): () => void {
 
   let current: State | null = null;
   const opening = 700;
-  const accent = getComputedStyle(root).getPropertyValue("--sage-rgb").trim() || "21,93,51";
+  const accent = getComputedStyle(root).getPropertyValue("--blue-rgb").trim() || "11,29,58";
 
   const entrances: Record<string, [Keyframe[], number, string]> = {
     lift: [[{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 380, settle],
