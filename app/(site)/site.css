@@ -1660,52 +1660,27 @@ html:has(.on-stage)::-webkit-scrollbar {
   transition-delay: 0.15s;
 }
 
+/* A wide screen gets the phone's story, a size up: one column with the line down its left edge. */
 @media (min-width: 900px) {
   .tl {
-    margin: 9rem 0 3rem;
+    max-width: 54rem;
+    margin: 9rem auto 3rem;
   }
   .tl-rail {
-    left: 50%;
+    left: 0.5rem;
   }
   .tl-chapters {
-    gap: 11rem;
+    gap: 9rem;
   }
   .tl-chapter {
-    padding-left: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 8rem;
-    align-items: start;
+    padding-left: 4.5rem;
+    gap: 3rem;
   }
   .tl-node {
-    left: calc(50% - 6.5px);
+    left: calc(0.5rem - 6.5px);
     width: 14px;
     height: 14px;
     top: 0.15rem;
-  }
-  /* The words stay beside the line while their photos pass. */
-  .tl-text {
-    position: sticky;
-    top: 26vh;
-    grid-row: 1;
-  }
-  .tl-chapter[data-side="left"] .tl-text {
-    grid-column: 1;
-    justify-self: end;
-    width: min(100%, 30rem);
-  }
-  .tl-chapter[data-side="right"] .tl-text {
-    grid-column: 2;
-  }
-  .tl-photos {
-    grid-row: 1;
-  }
-  .tl-chapter[data-side="left"] .tl-photos {
-    grid-column: 2;
-    padding-top: 4rem;
-  }
-  .tl-chapter[data-side="right"] .tl-photos {
-    grid-column: 1;
-    align-items: flex-end;
   }
   .tl-title {
     font-size: clamp(2.8rem, 4.6vw, 4.8rem);
@@ -1714,29 +1689,13 @@ html:has(.on-stage)::-webkit-scrollbar {
     font-size: clamp(1.22rem, 1.45vw, 1.5rem);
   }
   .tl-photo[data-size="l"] {
-    --w: 88%;
+    --w: 76%;
   }
   .tl-photo[data-size="m"] {
-    --w: 66%;
+    --w: 58%;
   }
   .tl-photo[data-size="s"] {
-    --w: 44%;
-  }
-  .tl-chapter[data-side="right"] .tl-photo:nth-child(even) {
-    align-self: flex-start;
-  }
-  .tl-chapter[data-side="right"] .tl-photo:nth-child(odd) {
-    align-self: flex-end;
-  }
-  .tl-chapter:nth-child(4n + 3) .tl-photo:only-child {
-    align-self: flex-start;
-    margin-left: 10%;
-  }
-  .tl-chapter:nth-child(4n + 2) .tl-photo:only-child {
-    margin-right: 12%;
-  }
-  .tl-photo:nth-child(even) {
-    margin-top: -12%;
+    --w: 40%;
   }
 }
 

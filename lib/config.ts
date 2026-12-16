@@ -85,10 +85,10 @@ export const site = {
     {
       slug: "korvo",
       name: "Korvo Inc.",
-      label: { rest: "Artificial Intelligence", hover: "Founder" },
+      label: { rest: "Artificial Intelligence", hover: "CEO" },
       copy: ["Korvo is an AI receptionist for small businesses: it answers the phone after hours."],
       facts: [
-        { term: "Role", detail: "Founder" },
+        { term: "Role", detail: "CEO" },
         { term: "Pricing", detail: "Performance-based — no setup fee, no monthly fee" },
       ],
       url: "https://korvo.ai",
@@ -97,13 +97,13 @@ export const site = {
     {
       slug: "race-against-cancers",
       name: "Race Against Cancers",
-      label: { rest: "Nonprofit & Community", hover: "Founder" },
+      label: { rest: "Nonprofit & Community", hover: "Advisory board" },
       copy: [
         "Race Against Cancers is a 501(c)(3) nonprofit behind a 10K in Provo, Utah: a community run for local families fighting cancer.",
         "100% of every donation goes to those families.",
       ],
       facts: [
-        { term: "Role", detail: "Founder" },
+        { term: "Role", detail: "Advisory board member" },
         { term: "Status", detail: "501(c)(3) nonprofit" },
       ],
       url: "https://raceagainstcancers.org",
@@ -144,13 +144,13 @@ export const site = {
 
   /** The About panel. */
   about: {
-    label: { rest: "Jack Eliason", hover: "Founder & writer" },
+    label: { rest: "Jack Eliason", hover: "Builder & writer" },
     /** The large greeting, set on two lines. */
     name: ["Hey,", "I’m Jack."],
-    words: ["Founder of Korvo Inc. and Race Against Cancers. Co-founder of Vates."],
+    words: ["CEO of Korvo Inc. Co-founder of Vates. On the advisory board of Race Against Cancers."],
     /**
      * The story under the greeting, told as a timeline that draws itself as you scroll.
-     * Each chapter sits on one side of the line with its photos on the other, alternating.
+     * Each chapter is its words, then its photos, down one side of the line, on every screen.
      *
      * Photos: put the files in public/about/ and set `src`, e.g. "/about/surfing.jpg".
      * Any size works (they're resized for each screen); `ratio` is the frame they're cropped

@@ -119,7 +119,7 @@ export default function AboutTimeline({ chapters }: { chapters: Chapter[] }) {
       </div>
       <ol className="tl-chapters">
         {chapters.map((chapter, i) => (
-          <li className="tl-chapter" key={chapter.kicker} data-side={i % 2 ? "right" : "left"}>
+          <li className="tl-chapter" key={chapter.kicker}>
             <span className="tl-node" aria-hidden="true" />
             <div className="tl-text">
               <p className="tl-kicker">
