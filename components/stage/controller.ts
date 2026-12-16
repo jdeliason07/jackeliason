@@ -1,6 +1,6 @@
 /**
- * The homepage stage (components/stage/Stage.tsx). The round button opens the index, a drawer
- * that grows out of the button as a circle, and a row of the index opens in place into its panel.
+ * The homepage stage (components/stage/Stage.tsx). The column on the right edge opens the index,
+ * a drawer that widens out of it, and a row of the index opens in place into its panel.
  * Both run on the browser's own history and Web Animations; nothing here re-renders React.
  *
  * startStage() wires everything up and returns a function that takes it all down again.
@@ -76,18 +76,14 @@ export function startStage(): () => void {
       return specs;
     }
 
-    // The drawer grows out of the button as a circle, and the page behind it steps back.
-    const button = menu.getBoundingClientRect();
+    // The column on the right widens into the drawer, and the page behind it steps back.
+    const column = menu.getBoundingClientRect();
     const box = directory.getBoundingClientRect();
-    const x = button.left + button.width / 2 - box.left;
-    const y = button.top + button.height / 2 - box.top;
-    const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) + 2;
-    const from = button.width / 2 - 4;
     add(
       directory,
-      [{ clipPath: `circle(${from}px at ${x}px ${y}px)` }, { clipPath: `circle(${reach}px at ${x}px ${y}px)` }],
+      [{ clipPath: `inset(0px 0px 0px ${Math.max(0, column.left - box.left)}px)` }, { clipPath: "inset(0px 0px 0px 0px)" }],
       0,
-      780,
+      760,
     );
     add(scrim, [{ opacity: 0 }, { opacity: 1 }], 0, 520, "linear");
     add(main, [{ transform: "none" }, { transform: "translateX(-2.5vw) scale(.985)" }], 0, 900, settle);
@@ -205,19 +201,6 @@ export function startStage(): () => void {
     });
   }
   on(scrim, "click", leaveDrawer);
-
-  // The button leans toward the pointer.
-  on(menu, "pointermove", (event) => {
-    const pointer = event as PointerEvent;
-    if (pointer.pointerType !== "mouse") return;
-    const box = menu.getBoundingClientRect();
-    menu.style.setProperty("--mx", `${((pointer.clientX - box.left) / box.width - 0.5) * 14}px`);
-    menu.style.setProperty("--my", `${((pointer.clientY - box.top) / box.height - 0.5) * 14}px`);
-  });
-  on(menu, "pointerleave", () => {
-    menu.style.removeProperty("--mx");
-    menu.style.removeProperty("--my");
-  });
 
   // The pull follows where the pointer is on the row, from 8 to 16 pixels, and the line starts from there.
   for (const item of items) {

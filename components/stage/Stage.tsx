@@ -9,8 +9,8 @@ import AboutTimeline from "./AboutTimeline";
 import { KorvoWordmark, RaceWordmark, VatesWordmark } from "./Wordmarks";
 
 /**
- * The homepage: the statement in the top left, every essay beneath it, and a round button in the
- * top right that opens the index, a drawer from the right with a row for each venture and About.
+ * The homepage: the statement in the top left, every essay beneath it on sheets of paper, and a
+ * column down the right edge that opens the index, a drawer with a row for each venture and About.
  * Each row opens in place into its own full-screen panel.
  *
  * Without JavaScript this is one long page: the essays, the index, then every panel in turn,
@@ -215,7 +215,6 @@ function EssayList({ essays }: { essays: Essay[] }) {
           {essays.map((essay, i) => (
             <li className="ledger-entry" key={essay.slug}>
               <a href={`/essays/${essay.slug}`}>
-                <span className="ledger-rule" aria-hidden="true" />
                 <span className="ledger-no" aria-hidden="true">
                   {number(essays.length - 1 - i)}
                 </span>
@@ -241,25 +240,36 @@ function EssayList({ essays }: { essays: Essay[] }) {
   );
 }
 
-/** The round button in the top right corner that opens the index. Its ring of words turns slowly. */
+/**
+ * The button that opens the index: a column the full height of the right edge, with the names
+ * in the index running up it. When the index opens, the column widens into it.
+ */
 function MenuButton() {
-  const ring = "Index · Korvo · Race · Vates · About · ";
+  const names = ["Index", ...site.ventures.map((venture) => venture.name), "About"];
+  const run = (copy: number) => (
+    <span className="menu-run" key={copy}>
+      {names.map((name) => (
+        <Fragment key={name}>
+          <span>{name}</span>
+          <i />
+        </Fragment>
+      ))}
+    </span>
+  );
   return (
     <a className="menu" href="/projects" data-menu="" aria-label="Open the index" aria-controls="index" aria-expanded="false">
-      <svg className="menu-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <defs>
-          <path id="menu-ring-path" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" />
-        </defs>
-        <text>
-          <textPath href="#menu-ring-path" textLength="238">
-            {ring.toUpperCase()}
-          </textPath>
-        </text>
-      </svg>
-      <span className="menu-core" aria-hidden="true">
-        <span className="menu-fill" />
+      <span className="menu-mark" aria-hidden="true">
         <span className="menu-bar menu-bar-a" />
         <span className="menu-bar menu-bar-b" />
+      </span>
+      <span className="menu-track" aria-hidden="true">
+        <span className="menu-flow">{[run(0), run(1)]}</span>
+      </span>
+      <span className="menu-word" aria-hidden="true">
+        <span className="menu-roll">
+          <span>Open</span>
+          <span>Close</span>
+        </span>
       </span>
     </a>
   );

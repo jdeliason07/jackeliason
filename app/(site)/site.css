@@ -28,6 +28,9 @@
   --measure: 65ch;
   --gutter: 1.25rem;
   --edge: 1.25rem;
+  /* The width of the index button down the right edge of the homepage. */
+  --column: 3.5rem;
+  --paper: #fdfcf9;
   --ground: 1.5rem;
   --inset: 0rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -781,80 +784,70 @@ html:has(.on-stage)::-webkit-scrollbar {
   color: var(--sage);
 }
 
-/* Header: only the round button, in the top right corner */
+/* The index button: a column the full height of the right edge, the index's names running up it */
 .stage-bar {
   position: absolute;
   top: 0;
   right: 0;
+  bottom: 0;
   z-index: 5;
-  padding: calc(0.85rem + env(safe-area-inset-top)) calc(var(--edge) - 0.35rem + env(safe-area-inset-right)) 0 0;
-  pointer-events: none;
+  width: calc(var(--column) + env(safe-area-inset-right));
 }
 .js .stage-bar {
   position: fixed;
 }
-
-/* The button: a ring of words that turns, around two bars that cross when the index is open */
 .menu {
-  --size: 4.6rem;
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(1rem + env(safe-area-inset-top)) env(safe-area-inset-right) calc(1rem + env(safe-area-inset-bottom)) 0;
+  overflow: hidden;
+  background: var(--sage-deep);
+  box-shadow: inset 1px 0 0 var(--hair);
   color: var(--white);
   text-decoration: none;
-  pointer-events: auto;
   touch-action: manipulation;
-  translate: var(--mx, 0) var(--my, 0);
-  transition: translate 0.6s var(--settle), scale 0.25s var(--settle);
+  transition: color 0.35s var(--settle);
+}
+/* On hover, white sweeps in from the edge of the screen. */
+.menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--settle);
+}
+.menu > * {
+  position: relative;
 }
 .menu:focus-visible {
-  outline-offset: 2px;
+  outline-offset: -0.4rem;
 }
-.menu:active {
-  scale: 0.92;
-}
-.menu-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: currentColor;
-  font-family: var(--mono);
-  font-size: 10.4px;
-  font-weight: 500;
-  animation: menu-turn 18s linear infinite;
-  transition: opacity 0.45s var(--settle), scale 0.6s var(--settle);
-}
-.menu-core {
+.menu-mark {
+  flex: none;
   position: relative;
-  width: 46%;
-  height: 46%;
+  width: min(2.5rem, calc(var(--column) - 1rem));
+  aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--hair);
-  overflow: clip;
-  transition: box-shadow 0.3s var(--settle), scale 0.5s var(--settle);
+  box-shadow: inset 0 0 0 1px currentColor;
+  transition: scale 0.25s var(--settle);
 }
-.menu-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--white);
-  transform: scale(0);
-  transition: transform 0.5s var(--settle);
+.menu:active .menu-mark {
+  scale: 0.88;
 }
 .menu-bar {
   position: absolute;
-  left: 30%;
-  right: 30%;
+  left: 28%;
+  right: 28%;
   top: calc(50% - 0.75px);
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
-  transition: transform 0.55s var(--settle), background-color 0.25s;
+  transition: transform 0.55s var(--settle);
 }
 .menu-bar-a {
   transform: translateY(-3.5px);
@@ -863,13 +856,6 @@ html:has(.on-stage)::-webkit-scrollbar {
   transform: translateY(3.5px) scaleX(0.6);
   transform-origin: right;
 }
-.menu-open .menu-ring {
-  opacity: 0.5;
-  scale: 0.9;
-}
-.menu-open .menu-core {
-  scale: 1.12;
-}
 .menu-open .menu-bar-a {
   transform: rotate(45deg);
 }
@@ -877,16 +863,70 @@ html:has(.on-stage)::-webkit-scrollbar {
   transform: rotate(-45deg);
   transform-origin: center;
 }
-@keyframes menu-turn {
+.menu-track {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 1rem 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+}
+.menu-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: menu-flow 36s linear infinite;
+}
+.menu-run {
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding-bottom: 0.4em;
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-size: calc(var(--column) * 0.56);
+  white-space: nowrap;
+}
+.menu-run i {
+  flex: none;
+  width: 0.2em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.menu-word {
+  flex: none;
+  height: 1.5em;
+  overflow: clip;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.menu-roll,
+.menu-roll span {
+  display: block;
+  text-align: center;
+}
+.menu-roll {
+  transition: transform 0.5s var(--settle);
+}
+.menu-open .menu-roll {
+  transform: translateY(-50%);
+}
+@keyframes menu-flow {
   to {
-    rotate: 360deg;
+    transform: translateY(-50%);
   }
 }
 
 /* The essays: the homepage */
 .home {
-  padding: calc(1.15rem + env(safe-area-inset-top)) calc(var(--edge) + env(safe-area-inset-right))
-    calc(4.5rem + env(safe-area-inset-bottom)) calc(var(--edge) + env(safe-area-inset-left));
+  padding: calc(1.15rem + env(safe-area-inset-top)) calc(var(--column) + var(--edge) + env(safe-area-inset-right))
+    calc(5.5rem + env(safe-area-inset-bottom)) calc(var(--edge) + env(safe-area-inset-left));
 }
 .mask,
 .line {
@@ -937,11 +977,31 @@ html:has(.on-stage)::-webkit-scrollbar {
   max-width: 30ch;
   text-align: right;
 }
+/* Each essay is its own sheet of paper, torn at the top and bottom, so a gap marks the next one. */
 .ledger-entries {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--hair);
+  display: grid;
+  gap: 1rem;
+}
+.ledger-entry {
+  --tooth: 14px;
+  --faint: #44594a;
+  background: var(--paper);
+  color: var(--sage);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  -webkit-mask-composite: source-in;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  mask-composite: intersect;
+}
+.ledger-entry ::selection {
+  background: var(--sage);
+  color: var(--paper);
 }
 .ledger-entry a {
   position: relative;
@@ -953,26 +1013,10 @@ html:has(.on-stage)::-webkit-scrollbar {
     ". excerpt"
     ". read";
   align-items: baseline;
-  padding: 1.25rem 0 1.6rem;
+  padding: 1.9rem 1.25rem 2.2rem;
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
-}
-.ledger-rule,
-.ledger-entry a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--hair);
-}
-.ledger-entry a::after {
-  background: var(--white);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.45s var(--settle);
 }
 .ledger-no,
 .ledger-meta,
@@ -981,16 +1025,18 @@ html:has(.on-stage)::-webkit-scrollbar {
   font-size: 0.6875rem;
   line-height: 1.5;
 }
+.ledger-no,
+.ledger-meta {
+  color: var(--faint);
+}
 .ledger-no {
   grid-area: no;
-  color: var(--soft);
 }
 .ledger-meta {
   grid-area: meta;
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem 1.25rem;
-  color: var(--soft);
 }
 .ledger-title {
   grid-area: title;
@@ -1011,7 +1057,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   font-weight: 400;
   font-size: 1.15rem;
   line-height: 1.45;
-  color: var(--soft);
+  color: var(--ink);
 }
 .ledger-read {
   grid-area: read;
@@ -1020,6 +1066,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   gap: 0.65rem;
   margin-top: 1rem;
 }
+.ledger-entry,
 .ledger-title,
 .ledger-read .glyph {
   transition: transform 0.4s var(--settle);
@@ -1796,8 +1843,8 @@ html:has(.on-stage)::-webkit-scrollbar {
   .statement-lines {
     font-size: min(5.5vw, max(4.2rem, 4.4vw));
   }
-  .menu {
-    --size: 5.5rem;
+  :root {
+    --column: 5rem;
   }
   .ledger-title {
     font-size: clamp(2.6rem, 6vw, 3.6rem);
@@ -1832,15 +1879,16 @@ html:has(.on-stage)::-webkit-scrollbar {
 @media (min-width: 900px) {
   :root {
     --inset: 1.25rem;
+    --column: 6.25rem;
   }
   .home {
     padding-top: 1.4rem;
   }
   .ledger-entry a {
-    grid-template-columns: calc(var(--gutter) - var(--edge)) 8.5rem minmax(0, 1fr) minmax(13rem, 0.55fr) 5rem;
+    grid-template-columns: 2.5rem 8.5rem minmax(0, 1fr) minmax(13rem, 0.55fr) 5rem;
     grid-template-areas: "no meta title excerpt read";
     column-gap: 1.5rem;
-    padding: 1.75rem 0 2rem;
+    padding: 2.4rem 2rem 2.7rem;
   }
   .ledger-no,
   .ledger-meta,
@@ -2056,8 +2104,8 @@ html:has(.on-stage)::-webkit-scrollbar {
   bottom: 0;
   width: 100%;
   z-index: 4;
-  padding-top: calc(6.25rem + env(safe-area-inset-top));
-  padding-right: calc(var(--edge) + env(safe-area-inset-right));
+  padding-top: calc(2.5rem + env(safe-area-inset-top));
+  padding-right: calc(var(--column) + var(--edge) + env(safe-area-inset-right));
   padding-bottom: calc(var(--ground) + env(safe-area-inset-bottom));
   overflow-x: clip;
   overflow-y: auto;
@@ -2094,15 +2142,16 @@ html:is(.menu-shown, .panel-open) .edit-button {
   visibility: hidden;
 }
 html:has(.on-stage) .edit-button {
-  background: var(--white);
-  color: var(--sage);
+  right: calc(var(--column) + 1.25rem);
+  background: var(--sage-deep);
+  box-shadow: 0 0 0 1px var(--hair);
 }
 @media (min-width: 900px) {
   .js .directory {
-    width: min(60rem, 60vw);
-    padding-top: calc(7.25rem + env(safe-area-inset-top));
+    width: min(66rem, 64vw);
+    padding-top: calc(3.5rem + env(safe-area-inset-top));
     padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    padding-right: calc(var(--column) + 2.5rem);
     box-shadow: -1px 0 0 var(--hair);
   }
 }
@@ -2148,37 +2197,23 @@ html:has(.on-stage) .edit-button {
   .expand {
     transition: opacity 0.3s var(--settle);
   }
-  .ledger-entries:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) > :not(.ledger-rule) {
-    opacity: 0.55;
-  }
-  .ledger-entry a > * {
-    transition: opacity 0.35s var(--settle);
+  .ledger-entry:hover {
+    transform: translateY(-4px);
   }
   .ledger-entry a:hover .ledger-title {
     transform: translateX(0.75rem);
   }
-  .ledger-entry a:hover::after {
-    transform: none;
-  }
   .ledger-entry a:hover .ledger-read .glyph {
     transform: translateX(6px);
   }
-  .menu:hover .menu-fill,
-  .menu:focus-visible .menu-fill {
-    transform: none;
+  .menu:hover {
+    color: var(--sage);
   }
-  .menu:hover .menu-bar,
-  .menu:focus-visible .menu-bar {
-    background: var(--sage);
+  .menu:hover::before {
+    transform: none;
   }
   html:not(.menu-open) .menu:hover .menu-bar-b {
     transform: translateY(3.5px);
-  }
-  .menu:hover .menu-ring {
-    scale: 1.08;
-  }
-  .menu-open .menu:hover .menu-ring {
-    scale: 0.96;
   }
   .items:has(.item-link:hover, .item-link:focus-visible)
     .item-link:not(:hover, :focus-visible)
@@ -2241,7 +2276,7 @@ html:has(.on-stage) .edit-button {
 }
 .ledger-entry a:focus-visible {
   outline-width: 1.5px;
-  outline-offset: 0.4rem;
+  outline-offset: -0.75rem;
 }
 .js.is-covered :is(main, .stage-bar, .directory, .scrim) {
   visibility: hidden !important;
@@ -2274,9 +2309,7 @@ html:has(.on-stage) .edit-button {
 }
 @keyframes menu-in {
   from {
-    opacity: 0;
-    scale: 0.4;
-    rotate: -120deg;
+    transform: translateX(100%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2290,7 +2323,7 @@ html:has(.on-stage) .edit-button {
     animation-delay: 0.26s;
   }
   .first-entry .menu {
-    animation: menu-in 1s var(--settle) 0.3s backwards;
+    animation: menu-in 0.9s var(--settle) 0.2s backwards;
   }
   .first-entry .ledger-head {
     animation: arrive 0.6s var(--settle) 0.42s backwards;
