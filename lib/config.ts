@@ -164,23 +164,26 @@ export const site = {
         title: "Where I’m from.",
         body: ["I was born and raised in San Diego. I grew up surfing and playing rugby."],
         photos: [
-          { src: "", alt: "Jack surfing", note: "Surfing", ratio: "4 / 5", size: "l" },
-          { src: "", alt: "Jack playing rugby", note: "Rugby", ratio: "1 / 1", size: "s" },
+          { src: "/about/golf.jpg", alt: "A round of golf in San Diego", note: "Golf", ratio: "4 / 3", size: "l" },
+          { src: "/about/slingshot.jpg", alt: "Dressed up in a white Slingshot", note: "Slingshot", ratio: "3 / 4", size: "s" },
         ],
       },
       {
         kicker: "Lake Powell",
         title: "The best place on earth.",
         body: ["Lake Powell is the best place on earth."],
-        photos: [{ src: "", alt: "Lake Powell", note: "Lake Powell", ratio: "3 / 2", size: "l" }],
+        photos: [
+          { src: "/about/lake-powell.jpg", alt: "Wakesurfing under a double rainbow at Lake Powell", note: "Lake Powell", ratio: "3 / 4", size: "l" },
+        ],
       },
       {
         kicker: "What I love",
         title: "God. People. Building things.",
         body: ["I love God. I love people. And I love building things."],
         photos: [
-          { src: "", alt: "Jack with family and friends", note: "Family or friends", ratio: "4 / 5", size: "m" },
-          { src: "", alt: "Jack at work", note: "Building something", ratio: "3 / 4", size: "s" },
+          { src: "/about/jeep.jpg", alt: "With friends in an open Jeep", note: "Jeep", ratio: "4 / 3", size: "m" },
+          { src: "/about/race-against-cancers.jpg", alt: "The Race Against Cancers team at the finish line", note: "Race Against Cancers", ratio: "4 / 5", size: "m" },
+          { src: "/about/vates.jpg", alt: "A Vates bottle: for the creators of the world", note: "Vates", ratio: "3 / 4", size: "s" },
         ],
       },
       {
@@ -189,7 +192,7 @@ export const site = {
         body: [
           "I’m drawn to philosophy, history, and psychology: how to think, what has already happened, and why people do what they do.",
         ],
-        photos: [{ src: "", alt: "Jack reading", note: "Reading or studying", ratio: "4 / 3", size: "m" }],
+        photos: [],
       },
       {
         kicker: "My life’s work",
@@ -199,8 +202,8 @@ export const site = {
           "The why behind that work is love: for God, for people, and for life.",
         ],
         photos: [
-          { src: "", alt: "Jack pushing his limits", note: "Pushing a limit", ratio: "3 / 4", size: "l" },
-          { src: "", alt: "Jack outdoors", note: "Anything you love", ratio: "1 / 1", size: "s" },
+          { src: "/about/marathon.jpg", alt: "After finishing the St. George Marathon", note: "Marathon", ratio: "3 / 4", size: "l" },
+          { src: "/about/selfie.jpg", alt: "A laughing selfie", note: "Selfie", ratio: "1 / 1", size: "s" },
         ],
       },
     ] as Chapter[],
