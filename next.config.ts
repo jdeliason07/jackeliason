@@ -9,28 +9,15 @@ const nextConfig: NextConfig = {
     "/**": ["./content/**/*"],
   },
   experimental: {
-    // The site (app/(site)) and Meros (app/(meros)) have separate root layouts, so unmatched
-    // addresses need a 404 of their own: app/global-not-found.tsx.
+    // The root layout lives in app/(site), so unmatched addresses need a 404 of their own:
+    // app/global-not-found.tsx.
     globalNotFound: true,
   },
-  // Meros renamed quests to tasks and the estate to Home; old links and installed shortcuts still land.
   async redirects() {
     return [
       // The essays are the homepage now.
       { source: "/essays", destination: "/", permanent: false },
-      { source: "/meros/quests", destination: "/meros/tasks", permanent: false },
-      { source: "/meros/quests/:path*", destination: "/meros/tasks/:path*", permanent: false },
-      { source: "/meros/estate", destination: "/meros", permanent: false },
-      { source: "/meros/estate/home", destination: "/meros/house", permanent: false },
     ];
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 

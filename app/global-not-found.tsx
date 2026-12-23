@@ -6,9 +6,8 @@ import { fontVariables } from "@/lib/fonts";
 import "./(site)/site.css";
 
 /**
- * The 404 for addresses that match no route. The site and Meros each have their own root
- * layout (app/(site) and app/(meros)), so there is no shared layout to compose a 404 from;
- * this page carries the site's look on its own.
+ * The 404 for addresses that match no route. The root layout lives in app/(site), not app/,
+ * so there is no layout here to compose a 404 from; this page carries the site's look on its own.
  */
 export const metadata: Metadata = { title: `Not found · ${site.name}` };
 

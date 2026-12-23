@@ -241,7 +241,6 @@ export const pages = [
   { href: "/", name: "Essays" },
   { href: "/now", name: "Now" },
   { href: "/library", name: "Library" },
-  { href: "/meros", name: "Meros" },
 ];
 
 /** Social profiles plus the podcast, when set. Used in the About panel, the footer, and sameAs. */

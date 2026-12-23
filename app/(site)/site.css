@@ -4,7 +4,6 @@
  *   2. The stage: the homepage's essays, the index drawer, and the panels, on dark blue.
  * The stage's base rules read as a plain page; everything under .js turns the index into a
  * drawer and the panels into full-screen sheets (components/stage/controller.ts runs them).
- * Meros has its own stylesheet (app/(meros)/meros.css).
  */
 
 :root {
