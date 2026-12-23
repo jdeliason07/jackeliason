@@ -22,12 +22,12 @@ export class GitHubError extends Error {
   }
 }
 
-async function github(path: string, init: RequestInit = {}): Promise<Response> {
+async function github(path: string, init: RequestInit = {}, accept = "application/vnd.github+json"): Promise<Response> {
   const response = await fetch(`${API}/repos/${owner}/${name}${path}`, {
     ...init,
     cache: "no-store",
     headers: {
-      Accept: "application/vnd.github+json",
+      Accept: accept,
       Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "jackeliason.com-editor",
@@ -56,6 +56,18 @@ export async function readFile(file: string): Promise<{ text: string; sha: strin
   const data = (await response.json()) as { content?: string; sha: string; type: string };
   if (data.type !== "file" || data.content === undefined) throw new GitHubError(`${file} is not a file.`, 500);
   return { text: Buffer.from(data.content, "base64").toString("utf8"), sha: data.sha };
+}
+
+/** A file's raw bytes (for images, which can be too large for the JSON form), or null if it doesn't exist. */
+export async function readBytes(file: string): Promise<Uint8Array | null> {
+  const response = await github(
+    `${contentsPath(file)}?ref=${encodeURIComponent(branch)}`,
+    {},
+    "application/vnd.github.raw+json",
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) throw await failure(response, `reading ${file}`);
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /** The Markdown files in a directory (empty if the directory doesn't exist yet). */

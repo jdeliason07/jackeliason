@@ -15,6 +15,12 @@ import { renderMarkdown } from "./markdown";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 const ESSAYS_DIR = path.join(CONTENT_DIR, "essays");
+const PUBLIC_DIR = path.join(process.cwd(), "public");
+
+async function readImage(pathname: string): Promise<Uint8Array | null> {
+  const file = path.join(PUBLIC_DIR, pathname);
+  return fs.statSync(file, { throwIfNoEntry: false })?.isFile() ? fs.readFileSync(file) : null;
+}
 
 /** Drafts are listed and rendered, with a "Draft" label, only in `next dev`. */
 export const showDrafts = process.env.NODE_ENV === "development";
@@ -69,6 +75,7 @@ export function renderEssay(essay: Essay, baseUrl?: string): Promise<string> {
     source: essay.source,
     assetBase: `/essays/${essay.slug}`,
     baseUrl,
+    readImage,
   });
 }
 
@@ -92,7 +99,7 @@ export function getPage(name: "now"): Page {
 }
 
 export function renderPage(page: Page): Promise<string> {
-  return renderMarkdown(page.body, { source: page.source });
+  return renderMarkdown(page.body, { source: page.source, readImage });
 }
 
 function loadEssays(): Essay[] {

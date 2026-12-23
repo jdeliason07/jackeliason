@@ -82,7 +82,7 @@ Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** l
 
 The **+** in the corner of the home page writes a new essay; on an essay's own page it edits that essay. It asks for a password, then opens the editor at `/write`. **Publish** commits the essay to `content/essays/` on `main` through the GitHub API, so Vercel deploys it like any push: it is live about a minute later. Tick **Draft** to save without publishing.
 
-The editor checks every essay against the same rules as the build before it saves, so it cannot commit an essay that would break a deploy. If an essay changed since you opened it, the save is refused rather than overwriting the newer version. An essay keeps its URL once published, so links to it never break.
+The editor checks every essay against the same rules as the build before it saves, so it cannot commit an essay that would break a deploy. That includes images: add them to `public/essays/<slug>/` on `main` before publishing, or save the essay as a draft until they are there. If an essay changed since you opened it, the save is refused rather than overwriting the newer version. An essay keeps its URL once published, so links to it never break.
 
 ### Setup (once)
 

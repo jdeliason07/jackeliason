@@ -25,9 +25,24 @@ function slugify(title: string): string {
     .slice(0, 80);
 }
 
+/** Never rejects: a lost or stalled connection comes back as a failure with status 0. */
 async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T & { error?: string; problems?: string[] } }> {
-  const response = await fetch(path, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
-  return { ok: response.ok, status: response.status, data: await response.json().catch(() => ({})) };
+  try {
+    const response = await fetch(path, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(30_000),
+      ...init,
+      headers: { "Content-Type": "application/json", ...init?.headers },
+    });
+    const data = await response.json().catch((error) => {
+      if (response.ok) throw error; // cut off partway: not a success
+      return {};
+    });
+    return { ok: response.ok, status: response.status, data };
+  } catch {
+    const error = "Couldn't reach the site. Check your connection, then try again. Anything you've written is still here.";
+    return { ok: false, status: 0, data: { error } as T & { error: string } };
+  }
 }
 
 /**
@@ -39,7 +54,8 @@ export default function Editor() {
   // The essay in the URL is only where the editor starts. Later URL changes (after a save,
   // or picking another essay) must not re-run start-up, which would reload over unsaved typing.
   const essayInUrl = useSearchParams().get("essay");
-  const firstEssay = useRef(essayInUrl);
+  // Cleared once it opens or anything is typed, so signing in again never reloads over writing.
+  const toOpen = useRef(essayInUrl);
   const [state, setState] = useState<"checking" | "locked" | "ready">("checking");
   const [essays, setEssays] = useState<Listed[]>([]);
   const [draft, setDraft] = useState<Draft>(blank);
@@ -63,6 +79,7 @@ export default function Editor() {
     const { ok, data } = await api<Draft & { problems: string[] }>(`/api/editor/essays/${encodeURIComponent(slug)}`);
     setBusy(null);
     if (!ok) return setError({ message: data.error ?? "Couldn't open that essay." });
+    toOpen.current = null;
     setDraft({
       slug: data.slug,
       sha: data.sha,
@@ -81,7 +98,7 @@ export default function Editor() {
   const start = useCallback(async () => {
     setState("ready");
     await loadList();
-    if (firstEssay.current) await loadEssay(firstEssay.current);
+    if (toOpen.current) await loadEssay(toOpen.current);
   }, [loadList, loadEssay]);
 
   useEffect(() => {
@@ -107,6 +124,7 @@ export default function Editor() {
   const discardOk = () => !dirty || window.confirm("Discard your unsaved changes?");
 
   function change<K extends keyof Draft>(key: K, value: Draft[K]) {
+    toOpen.current = null;
     setDirty(true);
     setSaved(null);
     setDraft((current) => {
@@ -118,6 +136,7 @@ export default function Editor() {
 
   function pick(slug: string) {
     if (!discardOk()) return;
+    toOpen.current = null;
     if (slug) {
       router.replace(`/write?essay=${encodeURIComponent(slug)}`, { scroll: false });
       void loadEssay(slug);
@@ -142,7 +161,7 @@ export default function Editor() {
     setBusy(null);
     if (status === 401) {
       setState("locked");
-      return setError({ message: data.error ?? "Your session ended. Sign in again; your writing is still here." });
+      return setError({ message: "Your session ended. Sign in again; your writing is still here." });
     }
     if (!ok) return setError({ message: data.error ?? "Couldn't save.", problems: data.problems });
     setDraft((current) => ({ ...current, sha: data.sha }));
@@ -155,7 +174,14 @@ export default function Editor() {
 
   async function signOut() {
     if (!discardOk()) return;
-    await api("/api/editor/session", { method: "DELETE" });
+    const { ok, data } = await api("/api/editor/session", { method: "DELETE" });
+    if (!ok) return setError({ message: data.error ?? "Couldn't sign out." });
+    // Discard what's here; signing in again opens the same essay afresh.
+    toOpen.current = editing ? draft.slug : null;
+    setDraft(blank());
+    setSlugEdited(false);
+    setSaved(null);
+    setError(null);
     setDirty(false);
     setState("locked");
   }

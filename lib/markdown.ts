@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import { imageSize } from "image-size";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -8,8 +7,6 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import type { Element, Root } from "hast";
-
-const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 /**
  * remark-rehype already prefixes footnote ids with "user-content-". The
@@ -26,12 +23,27 @@ export type RenderOptions = {
   assetBase?: string;
   /** Rewrite root-relative URLs as absolute ones (for RSS readers). */
   baseUrl?: string;
+  /**
+   * Reads a file under public/, given its path there (e.g. "/essays/on-simplicity/photo.jpg"),
+   * or null if it doesn't exist. The build reads the disk; the editor reads the repository.
+   */
+  readImage: (pathname: string) => Promise<Uint8Array | null>;
 };
+
+/** Images that are missing or unreadable. The build fails on these; the editor refuses to publish them. */
+export class ImageError extends Error {
+  constructor(
+    source: string,
+    readonly problems: string[],
+  ) {
+    super(`${source}: ${problems.join("\n")}`);
+  }
+}
 
 /**
  * Markdown to sanitized HTML: GFM (footnotes, tables, strikethrough), no raw
- * HTML. Local images are checked at build time and given their intrinsic size
- * so they never shift the layout.
+ * HTML. Local images are checked and given their intrinsic size so they never
+ * shift the layout.
  */
 export async function renderMarkdown(
   markdown: string,
@@ -60,32 +72,45 @@ function visitElements(node: Root | Element, fn: (el: Element) => void) {
 
 const hasScheme = /^[a-z][a-z\d+.-]*:/i;
 
-function rehypeLocalImages({ source, assetBase }: RenderOptions) {
-  return (tree: Root) => {
+function rehypeLocalImages({ source, assetBase, readImage }: RenderOptions) {
+  return async (tree: Root) => {
+    const images: Element[] = [];
     visitElements(tree, (el) => {
-      if (el.tagName !== "img") return;
+      if (el.tagName === "img") images.push(el);
+    });
+    const problems: string[] = [];
+    for (const el of images) {
       let src = el.properties.src;
       if (typeof src !== "string" || hasScheme.test(src) || src.startsWith("//")) {
-        return;
+        continue;
       }
       if (!src.startsWith("/")) {
         if (!assetBase) {
-          throw new Error(`${source}: use an absolute image path, e.g. "/images/${src}".`);
+          problems.push(`use an absolute image path, e.g. "/images/${src}".`);
+          continue;
         }
         src = `${assetBase}/${src.replace(/^\.\//, "")}`;
         el.properties.src = src;
       }
       const pathname = decodeURIComponent(src.split(/[?#]/)[0]);
-      const filePath = path.join(PUBLIC_DIR, pathname);
-      if (!filePath.startsWith(PUBLIC_DIR + path.sep) || !fs.existsSync(filePath)) {
-        throw new Error(`${source}: image "${src}" not found. Expected it at public${pathname}`);
+      // Normalized from the root, so "../" can never climb out of public/.
+      const image = await readImage(path.posix.normalize(pathname));
+      if (!image) {
+        problems.push(`image "${src}" not found. Expected it at public${pathname}`);
+        continue;
       }
-      const { width, height } = imageSize(fs.readFileSync(filePath));
-      el.properties.width = width;
-      el.properties.height = height;
+      try {
+        const { width, height } = imageSize(image);
+        el.properties.width = width;
+        el.properties.height = height;
+      } catch {
+        problems.push(`image "${src}" can't be read as an image (public${pathname})`);
+        continue;
+      }
       el.properties.loading = "lazy";
       el.properties.decoding = "async";
-    });
+    }
+    if (problems.length) throw new ImageError(source, problems);
   };
 }
 

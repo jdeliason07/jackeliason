@@ -1,7 +1,8 @@
 import { fromEssayFile, toEssayFile } from "@/lib/editor/essay-file";
-import { GitHubError, readFile, writeFile } from "@/lib/editor/github";
+import { GitHubError, readBytes, readFile, writeFile } from "@/lib/editor/github";
 import { fromThisSite, signedIn } from "@/lib/editor/session";
 import { isSlug, validateEssay } from "@/lib/essay-rules";
+import { ImageError, renderMarkdown } from "@/lib/markdown";
 
 const file = (slug: string) => `content/essays/${slug}.md`;
 const MAX_LENGTH = 300_000; // characters; an essay, not a book
@@ -30,7 +31,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/edit
 
 /**
  * Create (no sha) or update (with the sha it was opened at) an essay. The fields
- * are checked by the build's own rules first, so a save can never break a deploy.
+ * are checked by the build's own rules first, and a published essay is rendered as the
+ * build will render it, so a save can never break a deploy. A draft may name images that
+ * aren't in the repository yet: the build leaves drafts out.
  */
 export async function PUT(request: Request, { params }: RouteContext<"/api/editor/essays/[slug]">) {
   if (!fromThisSite(request)) return Response.json({ error: "Not allowed." }, { status: 403 });
@@ -63,6 +66,22 @@ export async function PUT(request: Request, { params }: RouteContext<"/api/edito
   const text = toEssayFile(fields, body);
   if (!fromEssayFile(text).fields) {
     return Response.json({ error: "That essay couldn't be written safely. Nothing was changed." }, { status: 500 });
+  }
+
+  try {
+    if (!fields.draft) {
+      await renderMarkdown(body, {
+        source: file(slug),
+        assetBase: `/essays/${slug}`,
+        readImage: (pathname) => readBytes(`public${pathname}`),
+      });
+    }
+  } catch (error) {
+    if (!(error instanceof ImageError)) return problem(error);
+    return Response.json(
+      { error: "Nothing was published. Add these images to the repository first, or save as a draft:", problems: error.problems },
+      { status: 400 },
+    );
   }
 
   try {
