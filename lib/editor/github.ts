@@ -13,6 +13,9 @@ import { site } from "@/lib/config";
 const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const { owner, name, branch } = site.repository;
 
+/** The token, without the spaces, line breaks, or quotes that can come along when it's pasted into Vercel. */
+const token = () => (process.env.GITHUB_TOKEN ?? "").replace(/^[\s"']+|[\s"']+$/g, "");
+
 export class GitHubError extends Error {
   constructor(
     message: string,
@@ -28,7 +31,7 @@ async function github(path: string, init: RequestInit = {}, accept = "applicatio
     cache: "no-store",
     headers: {
       Accept: accept,
-      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Authorization: `Bearer ${token()}`,
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "jackeliason.com-editor",
       ...(init.body ? { "Content-Type": "application/json" } : {}),
@@ -39,13 +42,26 @@ async function github(path: string, init: RequestInit = {}, accept = "applicatio
 
 const contentsPath = (file: string) => `/contents/${file.split("/").map(encodeURIComponent).join("/")}`;
 
+/** Says which problem it is, in GitHub's own words too. Never includes the token itself. */
 async function failure(response: Response, doing: string): Promise<GitHubError> {
-  const detail = await response.json().catch(() => ({}));
-  const why =
-    response.status === 401 || response.status === 403
-      ? "GitHub refused the token. Check that GITHUB_TOKEN is current and can write this repository's contents."
-      : `GitHub answered ${response.status} while ${doing}${detail?.message ? `: ${detail.message}` : "."}`;
-  return new GitHubError(why, response.status);
+  const detail = (await response.json().catch(() => ({}))) as { message?: string };
+  const said = `GitHub answered ${response.status} while ${doing}${detail.message ? `: "${detail.message}"` : "."}`;
+  return new GitHubError([said, advice(response)].filter(Boolean).join(" "), response.status);
+}
+
+function advice(response: Response): string {
+  if (response.status === 401) {
+    return /^(github_pat_|ghp_)\w+$/.test(token())
+      ? "The token has expired, was revoked, or was not copied whole. Put a new one in GITHUB_TOKEN in Vercel, then redeploy."
+      : "GITHUB_TOKEN doesn't look like a GitHub token, which starts with github_pat_. Paste the token itself in Vercel, then redeploy.";
+  }
+  if (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0") {
+    return "Too many requests for now. Try again later.";
+  }
+  if (response.status === 403) {
+    return `The token works, but isn't allowed to do this. On GitHub, give it access to ${owner}/${name} with Contents: Read and write.`;
+  }
+  return "";
 }
 
 /** A file's text and its blob sha (needed to update it), or null if it doesn't exist. */
