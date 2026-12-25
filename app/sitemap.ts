@@ -16,5 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${site.url}/now`, lastModified: getPage("now").updated },
     { url: `${site.url}/library` },
+    { url: `${site.url}/trajectory` },
   ];
 }

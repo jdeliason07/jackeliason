@@ -18,7 +18,7 @@ npm run lint
 ```
 
 ```
-app/(site)/       the site's routes and root layout: /, /projects, /about, /essays/[slug], /now, /library, /write
+app/(site)/       the site's routes and root layout: /, /projects, /about, /essays/[slug], /now, /library, /trajectory, /write
 app/              shared: rss.xml, sitemap, robots, icons, editor API, global 404
 components/stage/ the home page: the essays, the index drawer, and the full-screen panels (Stage.tsx), and the script that drives them (controller.ts)
 components/       PageShell (nav and footer of inner pages), SubscribeForm, Prose
@@ -102,6 +102,10 @@ Until both are set, the + still appears, and the password prompt explains what's
 - **Songs:** `{ title, artist }`
 
 The build warns while the template entries (marked `placeholder`) remain.
+
+## The Trajectory wall
+
+`/trajectory` is a wall of photos and lines drifting up and to the right. It uses every photo on the About timeline, so adding one there adds it here. Edit the lines in `site.trajectory` in `lib/config.ts`. Speed, size, spacing, and how often one comes forward are the numbers at the top of `components/trajectory/wall.ts`. With reduced motion, or without JavaScript, it is a still page of the same photos and lines.
 
 ## Updating the Now page
 

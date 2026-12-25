@@ -205,6 +205,19 @@ export const site = {
     colophon: "An ongoing record. Established 2026.",
   },
 
+  /** The wall at /trajectory. Its photos are the ones on the About timeline; these lines drift between them. */
+  trajectory: {
+    lines: [
+      { text: "I just love life.", italic: true },
+      { text: "Where next?", italic: true },
+      { text: "Long talks. Real adventures." },
+      { text: "Push the limit." },
+      { text: "6:00 mile" },
+      { text: "20 pull-ups" },
+      { text: "15-foot backflip" },
+    ] as { text: string; italic?: boolean }[],
+  },
+
   // TODO: Add the address shown as "Email" in the About panel and the footer. While empty, the link is omitted.
   email: "",
 
@@ -241,6 +254,7 @@ export const pages = [
   { href: "/", name: "Essays" },
   { href: "/now", name: "Now" },
   { href: "/library", name: "Library" },
+  { href: "/trajectory", name: "Trajectory" },
 ];
 
 /** Social profiles plus the podcast, when set. Used in the About panel, the footer, and sameAs. */

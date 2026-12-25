@@ -1,7 +1,8 @@
 /*
- * The site's one stylesheet. Two parts:
+ * The site's one stylesheet. Three parts:
  *   1. Pages: the essays, Now, Library, the editor, and the 404, ink on white.
- *   2. The stage: the homepage's essays, the index drawer, and the panels, on dark blue.
+ *   2. The wall: /trajectory, photos and lines drifting over the blue.
+ *   3. The stage: the homepage's essays, the index drawer, and the panels, on dark blue.
  * The stage's base rules read as a plain page; everything under .js turns the index into a
  * drawer and the panels into full-screen sheets (components/stage/controller.ts runs them).
  */
@@ -760,6 +761,196 @@ h1 {
     width: 3px;
     height: 2rem;
   }
+}
+
+/* ---------- The wall ---------- */
+
+/* /trajectory: photos and lines drifting over open water (components/trajectory/wall.ts). */
+html:has(.wall) {
+  background: var(--blue);
+}
+.wall {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--blue) var(--drift) 0 0 / 1400px 1400px;
+  color: var(--white);
+}
+.wall :focus-visible {
+  outline-color: currentColor;
+}
+.wall .nav-links a:hover {
+  color: var(--soft);
+}
+.wall-title {
+  margin: 0;
+  padding: 1rem 1.25rem 0;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+}
+/* The still version: without the script, and with reduced motion. */
+.wall-still ul {
+  list-style: none;
+  margin: 0;
+  padding: 1.5rem 1.25rem;
+}
+.wall-photos {
+  columns: 2;
+  column-gap: 1.25rem;
+}
+.wall-photos li {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+}
+.wall-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.wall-lines {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 5vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+}
+.wall-lines li {
+  margin-bottom: 0.35em;
+}
+.wall .it {
+  font-style: italic;
+}
+@media (min-width: 900px) {
+  .wall-photos {
+    columns: 4;
+  }
+}
+.wall-sea,
+.wall-pause {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js:has(.wall) {
+    overflow: hidden;
+  }
+  .js .wall-still {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .js .wall-sea {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .js .wall-sea.is-moving {
+    opacity: 1;
+  }
+  .js .wall-bar,
+  .js .wall-title {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    text-shadow: 0 0 1.2rem var(--blue-deep), 0 0 0.4rem rgba(7, 20, 41, 0.7);
+  }
+  /* Keeps the words along the top and bottom readable over any photo. */
+  .js .wall::before,
+  .js .wall::after {
+    content: "";
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    height: 7rem;
+    pointer-events: none;
+    background: linear-gradient(rgba(7, 20, 41, 0.8), rgba(7, 20, 41, 0.45) 45%, transparent);
+  }
+  .js .wall::before {
+    top: 0;
+  }
+  .js .wall::after {
+    bottom: 0;
+    transform: scaleY(-1);
+  }
+  .js .wall-bar {
+    top: 0;
+    right: 0;
+  }
+  .js .wall-title {
+    bottom: 0;
+    padding: 0 1.25rem max(1.6rem, env(safe-area-inset-bottom));
+  }
+  .js .wall-pause {
+    display: block;
+    position: fixed;
+    z-index: 2;
+    right: 1.25rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--hair);
+    border-radius: 99px;
+    background: rgba(7, 20, 41, 0.72);
+    color: var(--white);
+    font: 400 0.75rem var(--mono);
+    cursor: pointer;
+    transition: background 0.15s var(--ease);
+  }
+  .js .wall-pause:hover {
+    background: var(--blue-bright);
+  }
+}
+.wall-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wall-item.is-forward {
+  z-index: 3;
+}
+.wall-lift {
+  width: 100%;
+  height: 100%;
+}
+.wall-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--blue-ink);
+  box-shadow: 0 1.4vh 4vh rgba(0, 0, 0, 0.38);
+}
+.wall-sea p {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  text-shadow: 0 0.4vh 3vh rgba(4, 11, 24, 0.6);
+}
+.wall-sea > p {
+  position: absolute;
+  width: max-content;
+}
+.wall-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #040b18;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ---------- The stage ---------- */
