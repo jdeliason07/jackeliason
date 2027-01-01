@@ -4,6 +4,7 @@ import PageShell from "@/components/PageShell";
 import { site } from "@/lib/config";
 import { fontVariables } from "@/lib/fonts";
 import "./(site)/site.css";
+import "./(site)/works.css";
 
 /**
  * The 404 for addresses that match no route. The root layout lives in app/(site), not app/,

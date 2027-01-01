@@ -1,9 +1,10 @@
 import { site } from "@/lib/config";
 
 /**
- * The editor's storage is the repository itself: essays are read from and
- * committed to content/essays/ on the production branch through the GitHub
- * contents API. Every save is a commit, so Vercel redeploys it like any push.
+ * The studio's storage is the repository itself: works are read from and
+ * committed to content/ on the production branch through the GitHub contents
+ * API. Every save is a commit, so Vercel redeploys it like any push. The
+ * repository is public, so whatever is written here can be read by anyone.
  *
  * GITHUB_TOKEN: a fine-grained token for this repository only, with
  * "Contents: Read and write" (see README.md). GITHUB_API_URL exists only so
@@ -12,6 +13,14 @@ import { site } from "@/lib/config";
 
 const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const { owner, name, branch } = site.repository;
+
+/**
+ * Publishing works only from the live site. A preview deployment or a laptop can open the studio
+ * and read, but not write, unless it's pointed at a stand-in server for testing.
+ */
+export function mayWrite(): boolean {
+  return process.env.VERCEL_ENV === "production" || (Boolean(process.env.GITHUB_API_URL) && !API.includes("api.github.com"));
+}
 
 /** The token, without the spaces, line breaks, or quotes that can come along when it's pasted into Vercel. */
 const token = () => (process.env.GITHUB_TOKEN ?? "").replace(/^[\s"']+|[\s"']+$/g, "");
@@ -98,24 +107,34 @@ export async function listFiles(directory: string): Promise<{ name: string; path
 /**
  * Creates or updates a file in one commit. Pass the sha the file had when it was
  * opened; if it has changed since, GitHub refuses and nothing is overwritten.
+ * Without a sha it only ever creates: a file already there is left alone.
  */
 export async function writeFile(
   file: string,
-  text: string,
+  content: string | Uint8Array,
   message: string,
   sha?: string,
-): Promise<{ commit: string; url: string }> {
+): Promise<{ sha: string; commit: string; url: string }> {
+  if (!mayWrite()) throw new GitHubError("Publishing only works from the live site. Nothing was changed.", 403);
   const response = await github(contentsPath(file), {
     method: "PUT",
-    body: JSON.stringify({ message, content: Buffer.from(text, "utf8").toString("base64"), branch, ...(sha ? { sha } : {}) }),
+    body: JSON.stringify({ message, content: Buffer.from(content as string).toString("base64"), branch, ...(sha ? { sha } : {}) }),
   });
   if (response.status === 409 || (response.status === 422 && sha)) {
-    throw new GitHubError("This essay changed since you opened it. Reload it, then make your edit again.", 409);
+    throw new GitHubError("This changed since you opened it, so nothing was overwritten. Save a copy on this device, then open the newer version.", 409);
   }
   if (response.status === 422) {
-    throw new GitHubError("An essay with this URL already exists. Choose another URL.", 409);
+    throw new GitHubError("Something is already published at that address. Choose another.", 409);
   }
   if (!response.ok) throw await failure(response, `saving ${file}`);
-  const data = (await response.json()) as { commit: { sha: string; html_url: string } };
-  return { commit: data.commit.sha, url: data.commit.html_url };
+  const data = (await response.json()) as { content: { sha: string }; commit: { sha: string; html_url: string } };
+  return { sha: data.content.sha, commit: data.commit.sha, url: data.commit.html_url };
+}
+
+/** What to tell the browser about any failure, without leaking anything internal. */
+export function failed(error: unknown): Response {
+  if (error instanceof GitHubError) {
+    return Response.json({ error: error.message }, { status: [403, 409].includes(error.status) && !error.message.startsWith("GitHub") ? error.status : 502 });
+  }
+  return Response.json({ error: "Something went wrong. Nothing was changed." }, { status: 500 });
 }

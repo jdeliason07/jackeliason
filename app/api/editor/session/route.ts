@@ -10,11 +10,12 @@ import {
   signedIn,
   tooManyAttempts,
 } from "@/lib/editor/session";
+import { mayWrite } from "@/lib/editor/github";
 import { cookies } from "next/headers";
 
-/** Is the editor set up, and is this browser signed in? */
+/** Is the studio set up, is this browser signed in, and can it publish from here? */
 export async function GET() {
-  return Response.json({ configured: missingSettings().length === 0, signedIn: await signedIn() });
+  return Response.json({ configured: missingSettings().length === 0, signedIn: await signedIn(), canPublish: mayWrite() });
 }
 
 /** Sign in with the editor password. */

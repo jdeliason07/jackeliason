@@ -1,5 +1,5 @@
 /**
- * The wall at /trajectory: photos and lines drifting over open water, entering low on the left
+ * The wall, at /trajectory and behind the homepage's screensaver: photos and lines drifting over open water, entering low on the left
  * and leaving higher on the right. Every few seconds one comes forward, then settles back.
  *
  * Nothing here runs per frame. Each thing gets one long animation that the browser moves by
@@ -304,7 +304,21 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
     },
     { signal },
   );
-  document.addEventListener("visibilitychange", tick, { signal });
+  // Out of sight, it stops where it is, and goes on from there.
+  const move = (on: boolean) => {
+    for (const animation of sea.getAnimations({ subtree: true })) {
+      if (on && animation.playState === "paused") animation.play();
+      else if (!on && animation.playState === "running") animation.pause();
+    }
+  };
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (!paused) move(!document.hidden);
+      quietSince = performance.now();
+    },
+    { signal },
+  );
   // A phone's address bar coming and going isn't a new screen.
   let resized = 0;
   const sized = new ResizeObserver(() => {
@@ -320,10 +334,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
   return {
     setPaused(value: boolean) {
       paused = value;
-      for (const animation of sea.getAnimations({ subtree: true })) {
-        if (value) animation.pause();
-        else animation.play();
-      }
+      move(!value);
       quietSince = performance.now();
     },
     stop() {

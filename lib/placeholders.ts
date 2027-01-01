@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isPlaceholder, site } from "./config";
-import { books, songs } from "./library";
 
 /**
  * Everything that still needs your input: template text in lib/config.ts,
@@ -30,12 +29,6 @@ export function findPlaceholders(): string[] {
 
   const emptyPhotos = site.about.timeline.flatMap((chapter) => chapter.photos).filter((photo) => !photo.src).length;
   if (emptyPhotos) found.push(`lib/config.ts  ${emptyPhotos} About photos have no src yet (files go in public/about/)`);
-
-  const templateBooks = books.filter((book) => book.placeholder).length;
-  const templateSongs = songs.filter((song) => song.placeholder).length;
-  if (templateBooks || templateSongs) {
-    found.push(`lib/library.ts  ${templateBooks} placeholder books and ${templateSongs} placeholder songs on the Library page`);
-  }
 
   const contentDir = path.join(process.cwd(), "content");
   const files = fs.existsSync(contentDir)

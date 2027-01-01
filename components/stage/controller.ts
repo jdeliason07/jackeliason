@@ -1,7 +1,8 @@
 /**
  * The homepage stage (components/stage/Stage.tsx). The column on the right edge slides the view
- * left onto the index, a page beside the essays, and a row of the index opens in place into its panel.
- * Both run on the browser's own history and Web Animations; nothing here re-renders React.
+ * left onto the index, a page beside the homepage. A row of the index with a data-slug opens in
+ * place into its panel; a row without one is an ordinary link, and is left to the browser. Both
+ * the drawer and the panels run on the browser's own history and Web Animations; nothing here re-renders React.
  *
  * startStage() wires everything up and returns a function that takes it all down again.
  */
@@ -23,6 +24,8 @@ export function startStage(): () => void {
   const directory = $(".directory");
   const heading = $(".directory-heading");
   const items = $$(".item");
+  const openers = items.filter((item) => item.dataset.slug);
+  const names = $$(".directory-heading, .group-name, .directory .where-next");
   const panels = new Map($$(".panel").map((panel) => [panel.id, panel]));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const siteName = shell.dataset.site ?? "";
@@ -64,7 +67,7 @@ export function startStage(): () => void {
   type Drawer = { animations: Animation[]; phase: "opening" | "open" | "closing"; token?: object | null };
   let drawer: Drawer | null = null;
 
-  // The essays and the index sit side by side, with the column between them. Going to the index
+  // The homepage and the index sit side by side, with the column between them. Going to the index
   // slides all three left together until the column reaches the left edge; going back slides them right.
   function drawerSpecs(): Spec[] {
     const specs: Spec[] = [];
@@ -82,14 +85,14 @@ export function startStage(): () => void {
     add(bar, [{ transform: "none" }, { transform: `translateX(${-shift}px)` }], 0, travel, slide);
     add(directory, [{ transform: `translateX(${shift}px)` }, { transform: "none" }], 0, travel, slide);
 
-    // The index writes itself in as it arrives, a row at a time.
-    add($(".line", heading), [{ transform: "translateY(112%)" }, { transform: "none" }], 520, 620, settle);
+    // The index writes itself in as it arrives. However long the list, it's all there when the slide ends.
+    for (const name of names) add(name, [{ opacity: 0 }, { opacity: 1 }], 380, 400, "linear");
     items.forEach((item, i) => {
-      add($(".item-rule", item), [{ transform: "scaleX(0)" }, { transform: "none" }], 460 + i * 80, 760);
-      add($(".item-no", item), [{ opacity: 0 }, { opacity: 1 }], 620 + i * 80, 320, "linear");
-      add($(".item-rise", item), [{ transform: "translateY(122%)" }, { transform: "none" }], 560 + i * 90, 760, settle);
-      for (const end of [$(".item-label", item), $(".expand", item)])
-        add(end, [{ opacity: 0, transform: "translateX(-10px)" }, { opacity: 1, transform: "none" }], 820 + i * 60, 420, settle);
+      const late = Math.min(i, 9) * 34;
+      add($(".item-rule", item), [{ transform: "scaleX(0)" }, { transform: "none" }], 260 + late, 420);
+      add($(".item-rise", item), [{ transform: "translateY(122%)" }, { transform: "none" }], 300 + late, 380, settle);
+      for (const end of [$(".item-label", item), $(".expand, .glyph", item)])
+        add(end, [{ opacity: 0 }, { opacity: 1 }], 400 + late, 270, "linear");
     });
     return specs;
   }
@@ -100,8 +103,16 @@ export function startStage(): () => void {
     $(".skip").inert = on;
     directory.inert = !on;
     menu.setAttribute("aria-expanded", String(on));
-    menu.setAttribute("aria-label", on ? "Back to the essays" : "Go to the index");
+    menu.setAttribute("aria-label", on ? "Back to the homepage" : "Go to the index");
     menu.setAttribute("href", on ? "/" : "/projects");
+  }
+
+  function settleDrawer(state: Drawer) {
+    state.token = null;
+    for (const animation of state.animations) animation.cancel();
+    state.animations = [];
+    state.phase = "open";
+    root.classList.remove("menu-moving");
   }
 
   function runDrawer(state: Drawer, way: 1 | -1) {
@@ -186,7 +197,7 @@ export function startStage(): () => void {
     on(link, "click", (event) => {
       if (modified(event)) return;
       event.preventDefault();
-      const keyboard = (event as MouseEvent).detail === 0 || link !== menu;
+      const keyboard = (event as MouseEvent).detail === 0;
       if (drawer && drawer.phase !== "closing") leaveDrawer();
       else {
         history.pushState({ menu: true }, "", "/projects");
@@ -224,7 +235,7 @@ export function startStage(): () => void {
 
   let current: State | null = null;
   const opening = 700;
-  const accent = getComputedStyle(root).getPropertyValue("--blue-rgb").trim() || "11,29,58";
+  const accent = getComputedStyle(root).getPropertyValue("--green-rgb").trim() || "21,93,51";
 
   const entrances: Record<string, [Keyframe[], number, string]> = {
     lift: [[{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 380, settle],
@@ -306,16 +317,17 @@ export function startStage(): () => void {
       opening,
       "linear",
     );
-    const position = items.indexOf(item);
-    const push = (element: Element, distance: number) =>
-      add(element, [{ transform: "none" }, { transform: `translateY(${distance}px)` }], 0, opening);
-    items.forEach((other, i) => {
-      if (i !== position) push(other, i < position ? -up : down);
-    });
-    push(heading, -up);
+    // Whatever is above the row goes up, whatever is below goes down, and its neighbours in the
+    // other column step aside.
+    for (const other of [...items.filter((each) => each !== item), ...names]) {
+      const box = other.getBoundingClientRect();
+      const clear = box.bottom <= from.top + 1 ? -up : box.top >= from.bottom - 1 ? down : 0;
+      if (clear) add(other, [{ transform: "none" }, { transform: `translateY(${clear}px)` }], 0, opening);
+      else add(other, [{ opacity: 1 }, { opacity: 0 }], 0, 160, "linear");
+    }
     add(bar, [{ opacity: 1 }, { opacity: 0 }], 0, 260, "linear");
 
-    // The title and its number are the same objects before and after.
+    // The title is the same object before and after.
     const title = $(".panel-title", panel);
     const carry = (source: HTMLElement, goal: HTMLElement, colour: string) => {
       const a = source.getBoundingClientRect();
@@ -333,8 +345,6 @@ export function startStage(): () => void {
       );
     };
     carry($(".item-title", item), title, ink);
-    const panelNo = $(".panel-no", panel);
-    carry($(".item-no", item), panelNo, getComputedStyle(panelNo).color);
     for (const piece of [$(".item-label", item), $(".expand", item)]) add(piece, [{ opacity: 1 }, { opacity: 0 }], 0, 120, "linear");
     add($(".panel-close", panel), [{ opacity: 0 }, { opacity: 1 }], 320, 280, "linear");
     for (const pin of $$(".pin", panel)) add(pin, [{ transform: "scale(0)" }, { transform: "none" }], 420, 300, settle);
@@ -412,7 +422,7 @@ export function startStage(): () => void {
 
   function open(slug: string, { instant = false, keyboard = false } = {}) {
     const panel = panels.get(slug);
-    const item = items.find((entry) => entry.dataset.slug === slug);
+    const item = openers.find((entry) => entry.dataset.slug === slug);
     if (!panel || !item) return;
     if (current?.slug === slug) {
       if (current.phase === "closing") {
@@ -428,7 +438,9 @@ export function startStage(): () => void {
       settleClosed(previous);
     }
     // A panel always opens out of its row, so the index is open beneath it.
-    if (!drawer || drawer.phase !== "open") openDrawer({ instant: true });
+    // Someone quick can press a row while the index is still sliding in: it arrives at once.
+    if (!drawer || drawer.phase === "closing") openDrawer({ instant: true });
+    else if (drawer.phase === "opening") settleDrawer(drawer);
     const state: State = (current = { slug, panel, item, animations: [], phase: "open", keyboard });
     panel.classList.add("is-open");
     panel.scrollTop = 0;
@@ -476,7 +488,7 @@ export function startStage(): () => void {
     close();
   }
 
-  for (const item of items) {
+  for (const item of openers) {
     on($("a", item), "click", (event) => {
       if (modified(event)) return;
       event.preventDefault();
@@ -519,7 +531,7 @@ export function startStage(): () => void {
       if (current) close();
       openDrawer();
     } else if (current) {
-      // Straight from a panel to the essays: both go at once.
+      // Straight from a panel to the homepage: both go at once.
       const state = current;
       state.token = null;
       settleClosed(state);

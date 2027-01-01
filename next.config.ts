@@ -13,12 +13,6 @@ const nextConfig: NextConfig = {
     // app/global-not-found.tsx.
     globalNotFound: true,
   },
-  async redirects() {
-    return [
-      // The essays are the homepage now.
-      { source: "/essays", destination: "/", permanent: false },
-    ];
-  },
 };
 
 export default function config(phase: string): NextConfig {

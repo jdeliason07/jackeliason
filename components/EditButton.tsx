@@ -2,17 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+import { kinds, type Kind } from "@/lib/works/kinds";
 import PasswordForm from "./PasswordForm";
 
 /**
- * The + in the corner of the Essays panel and each essay. It opens the editor: for a new essay
- * from the archive, or for this essay from an essay's page. The editor asks for
- * the password first unless this browser is already signed in.
+ * The small + in the corner. It opens the studio: for something new, or for the piece on this
+ * page. The studio asks for the password first unless this browser is already signed in.
  */
-export default function EditButton({ slug }: { slug?: string }) {
+export default function EditButton({ kind = "essay", slug, now = false }: { kind?: Kind; slug?: string; now?: boolean }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
-  const target = slug ? `/write?essay=${encodeURIComponent(slug)}` : "/write";
+  const target = now ? "/write?kind=now" : `/write?kind=${kind}${slug ? `&slug=${encodeURIComponent(slug)}` : ""}`;
+  const label = now ? "Edit Now" : slug ? `Edit this ${kinds[kind].one}` : "Write something new";
 
   async function open() {
     try {
@@ -27,7 +28,7 @@ export default function EditButton({ slug }: { slug?: string }) {
 
   return (
     <>
-      <button type="button" onClick={open} aria-label={slug ? "Edit this essay" : "Write a new essay"} className="edit-button">
+      <button type="button" onClick={open} aria-label={label} className="edit-button">
         <span aria-hidden="true">+</span>
       </button>
       <dialog

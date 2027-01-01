@@ -13,11 +13,10 @@ export default function NotFound() {
 /** Shared with app/global-not-found.tsx. */
 export function NotFoundBody() {
   return (
-    <div className="page">
-      <p className="marker">404</p>
+    <div className="lost">
       <h1>Not found.</h1>
       <p className="lede">
-        There is nothing at this address. Try the <a href="/projects">index</a> or the <a href="/">essays</a>.
+        There is nothing at this address. Try the <a href="/projects">index</a> or the <a href="/">homepage</a>.
       </p>
     </div>
   );

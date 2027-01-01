@@ -22,7 +22,12 @@ export function pageMetadata({ title, description, path, article }: PageMetadata
     description,
     alternates: {
       canonical: path,
-      types: { "application/rss+xml": [{ url: "/rss.xml", title: `${site.name}: Essays` }] },
+      types: {
+        "application/rss+xml": [
+          { url: "/feed.xml", title: `${site.name}: Everything new` },
+          { url: "/rss.xml", title: `${site.name}: Essays` },
+        ],
+      },
     },
     openGraph: {
       title: fullTitle,

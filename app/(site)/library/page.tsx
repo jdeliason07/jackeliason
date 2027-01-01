@@ -1,6 +1,7 @@
+import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import { site } from "@/lib/config";
-import { books, songs } from "@/lib/library";
+import { getLibrary, type Shelved } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -9,37 +10,34 @@ export const metadata = pageMetadata({
   path: "/library",
 });
 
-const number = (index: number) => String(index + 1).padStart(2, "0");
-
-function Shelf({ id, title, entries }: { id: string; title: string; entries: { title: string; by: string }[] }) {
+function Shelf({ id, title, entries }: { id: string; title: string; entries: Shelved[] }) {
+  if (!entries.length) return null;
   return (
     <section className="shelf" aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
-      <ol>
+      <ul>
         {entries.map((entry, index) => (
           <li key={`${entry.title}-${index}`}>
-            <span className="shelf-no" aria-hidden="true">
-              {number(index)}
-            </span>
             <span className="shelf-title">{entry.title}</span>
             <span className="shelf-by">{entry.by}</span>
+            {entry.note && <p>{entry.note}</p>}
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }
 
-/** Books, then music: two ruled lists. The entries live in lib/library.ts. */
+/** Books, then music. The entries live in content/library.md; until there are some, the address leads to About. */
 export default function LibraryPage() {
+  const { books, music } = getLibrary();
+  if (!books.length && !music.length) redirect("/about");
   return (
     <PageShell back={{ href: "/about", name: "About" }}>
-      <article className="page">
-        <p className="marker">Library</p>
-        <h1>Library</h1>
-        <p className="lede">Books I’ve read, and music I love.</p>
-        <Shelf id="books" title="Books" entries={books.map((book) => ({ title: book.title, by: book.author }))} />
-        <Shelf id="music" title="Music" entries={songs.map((song) => ({ title: song.title, by: song.artist }))} />
+      <article className="leaf library">
+        <h1 className="memo-title">Library</h1>
+        <Shelf id="books" title="Books" entries={books} />
+        <Shelf id="music" title="Music" entries={music} />
       </article>
     </PageShell>
   );

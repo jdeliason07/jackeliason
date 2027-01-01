@@ -1,6 +1,6 @@
 /**
  * Site configuration: the single source of identity and copy for jackeliason.com.
- * Every word on the homepage (the cover, the index, and each panel) comes from here.
+ * The cover, the venture panels, About, and Trajectory read their words from here.
  *
  * Every value that still needs your input is marked with "TODO:".
  * Search the project for "TODO:" to find them all. Production builds
@@ -65,22 +65,29 @@ export const site = {
   repository: { owner: "jdeliason07", name: "jackeliason", branch: "main" },
 
   /** The default description used by search engines and link previews. */
-  description: "Essays and ventures by Jack Eliason: Korvo Inc., Race Against Cancers, and Vates.",
+  description: "Jack Eliason is writing his autobiography and filming his documentary as he goes.",
 
-  /** The homepage's top left corner, above the essays. */
+  /** The opening screen. */
   cover: {
     /** The headline, one entry per line. */
     statement: ["I’m Jack,", "and I just", "love life."],
+    /** Under it, above the two ways to follow along. Also opens About. */
+    line: "I’m writing my autobiography and filming my documentary as I go.",
   },
 
-  /** Above the index rows, in the drawer the round button opens. */
-  indexHeading: "Index of the work so far",
+  /** Above the index, in the page the right-hand column opens. */
+  indexHeading: "Index",
+
+  /** The documentary's title page, until there is an episode: one of the photos on the About timeline, and a line. */
+  documentary: {
+    opening: { photo: "/about/marathon.jpg", line: "I’m filming this as I go." },
+  },
 
   /** Current ventures, in index order. Each opens into its own panel on the homepage. */
   ventures: [
     {
       slug: "korvo",
-      name: "Korvo Inc.",
+      name: "Korvo",
       label: { rest: "Artificial Intelligence", hover: "CEO" },
       copy: ["Korvo is an AI receptionist for small businesses: it answers the phone after hours."],
       facts: [
@@ -132,7 +139,7 @@ export const site = {
   /** The line set large beside the Vates wordmark. */
   vatesLine: "For the creators of the world.",
 
-  /** The essays: the homepage. */
+  /** Beside the essays on the homepage. */
   essays: {
     intro: "Essays are the permanent record. Everything else is a snapshot of the present.",
   },
@@ -142,7 +149,7 @@ export const site = {
     label: { rest: "Jack Eliason", hover: "Builder & writer" },
     /** The large greeting, set on two lines. */
     name: ["Hey,", "I’m Jack."],
-    words: ["CEO of Korvo Inc. Co-founder of Vates. On the advisory board of Race Against Cancers."],
+    words: ["CEO of Korvo. Co-founder of Vates. On the advisory board of Race Against Cancers."],
     /**
      * The story under the greeting, told as a timeline that draws itself as you scroll.
      * Each chapter is its words, then its photos, down one side of the line, on every screen.
@@ -205,8 +212,19 @@ export const site = {
     colophon: "An ongoing record. Established 2026.",
   },
 
-  /** The wall at /trajectory. Its photos are the ones on the About timeline; these lines drift between them. */
+  /**
+   * Trajectory: the screensaver at /trajectory, a sample of it on the cover, and the one that can
+   * start by itself on the homepage. Its photos are the ones on the About timeline; these lines
+   * drift between them.
+   */
   trajectory: {
+    caption: "A screensaver I made for myself.",
+    intro: [
+      "I made myself a screensaver that reminds me of the life I want to live.",
+      "Some of these are memories. Others are things I hope to experience someday.",
+    ],
+    /** The sample on the cover, in the order things drift past: photos by address, lines as written. */
+    sample: ["/about/lake-powell.jpg", "Where next?", "/about/jeep.jpg", "/about/selfie.jpg", "/about/golf.jpg", "/about/slingshot.jpg"],
     lines: [
       { text: "I just love life.", italic: true },
       { text: "Where next?", italic: true },
@@ -238,7 +256,7 @@ export const site = {
   podcast: "",
 
   /**
-   * Subscribe form, under each essay. It POSTs directly to your newsletter provider and is
+   * Subscribe form, after each piece and on the homepage. It POSTs directly to your newsletter provider and is
    * hidden everywhere while formAction is empty. See README.md.
    */
   newsletter: {
@@ -249,19 +267,9 @@ export const site = {
   },
 };
 
-/** Pages of this site listed in the About panel, after the ventures. */
-export const pages = [
-  { href: "/", name: "Essays" },
-  { href: "/now", name: "Now" },
-  { href: "/library", name: "Library" },
-  { href: "/trajectory", name: "Trajectory" },
-];
-
-/** Social profiles plus the podcast, when set. Used in the About panel, the footer, and sameAs. */
+/** Social profiles plus the podcast, when set. Used in the About panel, the footer, Contact, and sameAs. */
 export function profiles(): { name: string; url: string }[] {
-  return site.podcast
-    ? [...site.social, { name: "Podcast", url: site.podcast }]
-    : site.social;
+  return site.podcast ? [...site.social, { name: "Podcast", url: site.podcast }] : site.social;
 }
 
 /** The subscribe form renders only when both values are set. */

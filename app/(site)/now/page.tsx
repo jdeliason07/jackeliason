@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
+import EditButton from "@/components/EditButton";
 import PageShell from "@/components/PageShell";
 import Prose from "@/components/Prose";
 import { site } from "@/lib/config";
-import { getPage, renderPage } from "@/lib/content";
+import { getNow, renderNow } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -11,25 +13,20 @@ export const metadata = pageMetadata({
   path: "/now",
 });
 
-/** What I'm focused on now: content/now.md. */
+/** What I'm focused on now: content/now.md. Until there is one, the address leads to About. */
 export default async function NowPage() {
-  const page = getPage("now");
-  const html = await renderPage(page);
-
+  const now = getNow();
+  if (!now) redirect("/about");
   return (
     <PageShell back={{ href: "/about", name: "About" }}>
-      <article className="page">
-        <p className="marker">Now</p>
-        <h1>Now</h1>
-        {page.updated && (
-          <p className="meta">
-            Updated <time dateTime={page.updated}>{formatDate(page.updated)}</time>
-          </p>
-        )}
-        <div className="page-body">
-          <Prose html={html} />
-        </div>
+      <article className="leaf now">
+        <h1 className="memo-title">Now</h1>
+        <p className="meta">
+          As of <time dateTime={now.updated}>{formatDate(now.updated)}</time>
+        </p>
+        <Prose html={await renderNow(now)} />
       </article>
+      <EditButton now />
     </PageShell>
   );
 }

@@ -1,4 +1,3 @@
-import path from "node:path";
 import { imageSize } from "image-size";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
@@ -25,7 +24,8 @@ export type RenderOptions = {
   baseUrl?: string;
   /**
    * Reads a file under public/, given its path there (e.g. "/essays/on-simplicity/photo.jpg"),
-   * or null if it doesn't exist. The build reads the disk; the editor reads the repository.
+   * or null if it doesn't exist. The build reads the disk; the studio's server reads the
+   * repository, and its preview, which runs in the browser, asks the site.
    */
   readImage: (pathname: string) => Promise<Uint8Array | null>;
 };
@@ -43,7 +43,11 @@ export class ImageError extends Error {
 /**
  * Markdown to sanitized HTML: GFM (footnotes, tables, strikethrough), no raw
  * HTML. Local images are checked and given their intrinsic size so they never
- * shift the layout.
+ * shift the layout, and an image with a title becomes a figure with a caption:
+ * ![What it shows](photo.jpg "The caption").
+ *
+ * Runs on the server and in the browser, so the studio can preview a private
+ * draft without sending it anywhere.
  */
 export async function renderMarkdown(
   markdown: string,
@@ -55,6 +59,7 @@ export async function renderMarkdown(
     .use(remarkRehype, { footnoteBackContent: "↩︎" }) // ↩ as text, not emoji
     .use(rehypeSanitize, schema)
     .use(rehypeLocalImages, options)
+    .use(rehypeCaptions)
     .use(rehypeAbsoluteUrls, options.baseUrl)
     .use(rehypeStringify)
     .process(markdown);
@@ -93,8 +98,8 @@ function rehypeLocalImages({ source, assetBase, readImage }: RenderOptions) {
         el.properties.src = src;
       }
       const pathname = decodeURIComponent(src.split(/[?#]/)[0]);
-      // Normalized from the root, so "../" can never climb out of public/.
-      const image = await readImage(path.posix.normalize(pathname));
+      // Resolved from the root, so "../" can never climb out of public/.
+      const image = await readImage(decodeURIComponent(new URL(src.split(/[?#]/)[0], "https://site.invalid").pathname));
       if (!image) {
         problems.push(`image "${src}" not found. Expected it at public${pathname}`);
         continue;
@@ -112,6 +117,48 @@ function rehypeLocalImages({ source, assetBase, readImage }: RenderOptions) {
     }
     if (problems.length) throw new ImageError(source, problems);
   };
+}
+
+/** A paragraph that is one image with a title becomes a <figure>, with the title beneath it. */
+function rehypeCaptions() {
+  return (tree: Root) => {
+    visitElements(tree, (el) => {
+      if (el.tagName !== "p") return;
+      const inside = el.children.filter((child) => child.type !== "text" || child.value.trim());
+      const [image] = inside;
+      if (inside.length !== 1 || image.type !== "element" || image.tagName !== "img") return;
+      const caption = image.properties.title;
+      if (typeof caption !== "string" || !caption.trim()) return;
+      delete image.properties.title;
+      el.tagName = "figure";
+      el.children = [
+        image,
+        { type: "element", tagName: "figcaption", properties: {}, children: [{ type: "text", value: caption }] },
+      ];
+    });
+  };
+}
+
+/** The opening words of a piece, as plain paragraphs, cut at a word once there are enough. */
+export function openingOf(markdown: string, words = 70): string[] {
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(markdown);
+  const out: string[] = [];
+  let left = words;
+  for (const node of tree.children) {
+    if (node.type !== "paragraph" || left <= 0) continue;
+    const text = textOf(node).replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    const all = text.split(" ");
+    out.push(all.length > left ? `${all.slice(0, left).join(" ").replace(/[,;:.…—-]+$/, "")}…` : text);
+    left -= all.length;
+  }
+  return out;
+}
+
+function textOf(node: { type: string; value?: string; children?: unknown[] }): string {
+  if (node.type === "image" || node.type === "footnoteReference" || node.type === "html") return "";
+  if (node.type === "break") return " ";
+  return node.value ?? (node.children ?? []).map((child) => textOf(child as Parameters<typeof textOf>[0])).join("");
 }
 
 function rehypeAbsoluteUrls(baseUrl?: string) {

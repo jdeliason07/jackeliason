@@ -1,14 +1,15 @@
 import EditButton from "@/components/EditButton";
 import JsonLd from "@/components/JsonLd";
 import Stage from "@/components/stage/Stage";
+import Screensaver from "@/components/trajectory/Screensaver";
 import { profiles, site } from "@/lib/config";
-import { getFullEssays } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
+import { wallPhotos } from "@/lib/wall-photos";
 
 export const metadata = pageMetadata({ description: site.description, path: "/" });
 
-/** Every essay, with the index a button away. See components/stage/Stage.tsx. */
-export default async function Home() {
+/** The cover, the latest of each series, and the essays, with the index a button away. See components/stage/Stage.tsx. */
+export default function Home() {
   return (
     <>
       <JsonLd
@@ -21,7 +22,8 @@ export default async function Home() {
           sameAs: profiles().map((link) => link.url),
         }}
       />
-      <Stage view="home" essays={await getFullEssays()} />
+      <Stage view="home" />
+      <Screensaver photos={wallPhotos()} lines={site.trajectory.lines} />
       <EditButton />
     </>
   );

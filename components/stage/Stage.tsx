@@ -1,34 +1,28 @@
 import { Fragment } from "react";
 import { GlyphOn, OutAction } from "@/components/Glyphs";
-import { pages, profiles, site, type Venture } from "@/lib/config";
-import Prose from "@/components/Prose";
-import type { FullEssay } from "@/lib/content";
-import { formatDate, readingMinutes } from "@/lib/format";
-import DraftLabel from "../DraftLabel";
-import StageController from "./StageController";
+import { profiles, site, type Venture } from "@/lib/config";
+import { indexGroups, wanderings, type IndexEntry } from "@/lib/index-entries";
+import WhereNext from "../WhereNext";
 import AboutTimeline from "./AboutTimeline";
+import Home from "./Home";
+import StageController from "./StageController";
 import { KorvoWordmark, RaceWordmark, VatesWordmark } from "./Wordmarks";
 
 /**
- * The homepage: the statement in the top left, every essay beneath it printed in full on its own
- * sheet of paper, and a column down the right edge. The column slides the whole view left onto the
- * index, a page of its own with a row for each venture and About, and back again. Each row opens in
- * place into its own full-screen panel.
+ * The homepage (Home.tsx), and a column down the right edge. The column slides the whole view
+ * left onto the index, a page of its own, and back again. In the index, a venture or About opens
+ * in place into its own full-screen panel; every other row is an ordinary link to a page.
  *
- * Without JavaScript this is one long page: the essays, the index, then every panel in turn,
+ * Without JavaScript this is one long page: the homepage, the index, then every panel in turn,
  * and every link goes somewhere real. components/stage/controller.ts runs the drawer and the
  * panels. The same page serves three addresses, each starting in its own place:
- *   /          the essays             (view "home")
+ *   /          the homepage           (view "home")
  *   /projects  the index              (view "index")
  *   /about     the About panel        (view "about")
  * and /#korvo, /#race-against-cancers, /#vates open a venture's panel.
  */
 
 export type StageView = "home" | "index" | "about";
-
-type Row = { slug: string; href: string; title: string; label: { rest: string; hover: string } };
-
-const number = (index: number) => String(index + 1).padStart(2, "0");
 
 function Expand() {
   return (
@@ -39,37 +33,34 @@ function Expand() {
   );
 }
 
-function IndexRow({ row, index }: { row: Row; index: number }) {
+/** `data-slug` is what makes a row open a panel (controller.ts). A row without it is just its link. */
+function IndexRow({ entry }: { entry: IndexEntry }) {
   return (
-    <li className="item" data-slug={row.slug}>
-      <a className="item-link" href={row.href}>
+    <li className="item" data-slug={entry.panel}>
+      <a className="item-link" href={entry.href} {...(entry.href === "/trajectory" && { "data-signal": "Trajectory opened", "data-signal-to": "Index" })}>
         <span className="item-rule" aria-hidden="true" />
-        <span className="item-no" aria-hidden="true">
-          {number(index)}
-        </span>
         <span className="item-mask">
           <span className="item-rise">
-            <span className="item-title">{row.title}</span>
+            <span className="item-title">{entry.title}</span>
           </span>
         </span>
-        <span className="item-label">
-          <span className="item-roll">
-            <span>{row.label.rest}</span>
-            <span aria-hidden="true">{row.label.hover}</span>
+        {entry.note && (
+          <span className="item-label">
+            <span className="item-roll">
+              <span>{entry.note}</span>
+              <span aria-hidden="true">{entry.hover ?? entry.note}</span>
+            </span>
           </span>
-        </span>
-        <Expand />
+        )}
+        {entry.panel ? <Expand /> : <GlyphOn />}
       </a>
     </li>
   );
 }
 
-function PanelBar({ slug, title, index }: { slug: string; title: string; index: number }) {
+function PanelBar({ slug, title }: { slug: string; title: string }) {
   return (
     <div className="panel-bar">
-      <span className="panel-no" aria-hidden="true">
-        {number(index)}
-      </span>
       <h2 className="panel-title" id={`panel-${slug}-title`} tabIndex={-1}>
         {title}
       </h2>
@@ -89,7 +80,7 @@ function PanelInfo({ venture, at }: { venture: Venture; at: number }) {
     <div className="panel-info">
       <PanelCopy venture={venture} at={at} />
       <PanelFacts venture={venture} at={at + 40} />
-      <div className="panel-actions">
+      <div className="panel-actions" {...(venture.slug === "korvo" && { "data-signal": "Korvo visited", "data-signal-to": "Panel" })}>
         <OutAction href={venture.url} enter="lift" at={at + 100}>
           {venture.visit}
         </OutAction>
@@ -123,7 +114,7 @@ function PanelFacts({ venture, at }: { venture: Venture; at: number }) {
   );
 }
 
-function KorvoPanel({ venture, index }: { venture: Venture; index: number }) {
+function KorvoPanel({ venture }: { venture: Venture }) {
   // Five lines in, one line out: many calls, one answer.
   const signals = [
     "M0 8H430C700 8 760 40 900 40",
@@ -134,7 +125,7 @@ function KorvoPanel({ venture, index }: { venture: Venture; index: number }) {
   ];
   return (
     <>
-      <PanelBar slug={venture.slug} title={venture.name} index={index} />
+      <PanelBar slug={venture.slug} title={venture.name} />
       <div className="panel-hero">
         <KorvoWordmark />
       </div>
@@ -149,10 +140,10 @@ function KorvoPanel({ venture, index }: { venture: Venture; index: number }) {
   );
 }
 
-function RacePanel({ venture, index }: { venture: Venture; index: number }) {
+function RacePanel({ venture }: { venture: Venture }) {
   return (
     <>
-      <PanelBar slug={venture.slug} title={venture.name} index={index} />
+      <PanelBar slug={venture.slug} title={venture.name} />
       <i className="pin pin-a" aria-hidden="true" />
       <i className="pin pin-b" aria-hidden="true" />
       <i className="pin pin-c" aria-hidden="true" />
@@ -177,10 +168,10 @@ function RacePanel({ venture, index }: { venture: Venture; index: number }) {
   );
 }
 
-function VatesPanel({ venture, index }: { venture: Venture; index: number }) {
+function VatesPanel({ venture }: { venture: Venture }) {
   return (
     <>
-      <PanelBar slug={venture.slug} title={venture.name} index={index} />
+      <PanelBar slug={venture.slug} title={venture.name} />
       <div className="vates-side">
         <p className="vates-line" data-in="rise" data-at={380}>
           {site.vatesLine}
@@ -202,64 +193,12 @@ function VatesPanel({ venture, index }: { venture: Venture; index: number }) {
 
 const ventureLayouts = { korvo: KorvoPanel, "race-against-cancers": RacePanel, vates: VatesPanel };
 
-/** The rough edge of a sheet of paper: three tears, so neighbouring sheets never match. */
-function PaperEdges() {
-  return (
-    <svg className="paper-defs" width="0" height="0" aria-hidden="true" focusable="false">
-      {[7, 19, 42].map((seed, i) => (
-        <filter key={seed} id={`paper-edge-${i}`} x="-3%" y="-3%" width="106%" height="106%" colorInterpolationFilters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="4" seed={seed} result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      ))}
-    </svg>
-  );
-}
-
-/** The landing page: every essay, newest first, each printed in full on its own sheet of paper. */
-function Essays({ essays }: { essays: FullEssay[] }) {
-  return (
-    <section className="ledger" aria-labelledby="ledger-heading">
-      <div className="ledger-head">
-        <h2 className="ledger-heading" id="ledger-heading">
-          Essays <span>({String(essays.length).padStart(2, "0")})</span>
-        </h2>
-        <p>{site.essays.intro}</p>
-      </div>
-      {essays.length ? (
-        <div className="sheets">
-          {essays.map((essay, i) => (
-            <article className="sheet essay" key={essay.slug} id={`essay-${essay.slug}`} aria-labelledby={`essay-${essay.slug}-title`}>
-              <div className="essay-col">
-                <p className="meta">
-                  <span>No. {number(essays.length - 1 - i)}</span>
-                  <a href={`/essays/${essay.slug}`}>
-                    <time dateTime={essay.date}>{formatDate(essay.date)}</time>
-                  </a>
-                  <span>{readingMinutes(essay.body)} min read</span>
-                  {essay.draft && <DraftLabel />}
-                </p>
-                <h3 className="memo-title" id={`essay-${essay.slug}-title`}>
-                  {essay.title}
-                </h3>
-                <blockquote className="pull">{essay.summary}</blockquote>
-                <Prose html={essay.html} />
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="ledger-none">The first essay is on its way.</p>
-      )}
-    </section>
-  );
-}
-
 /**
- * The button that opens the index: a column the full height of the right edge, with the names
- * in the index running up it. When the index opens, the column widens into it.
+ * The button that opens the index: a column the full height of the right edge, with the names in
+ * the index running up it. When the index opens, the column slides across with it and reads the
+ * greeting back.
  */
-function MenuButton({ essays }: { essays: FullEssay[] }) {
+function MenuButton() {
   const flow = (names: string[], className: string) => (
     <span className={`menu-flow ${className}`}>
       {[0, 1].map((copy) => (
@@ -274,8 +213,7 @@ function MenuButton({ essays }: { essays: FullEssay[] }) {
       ))}
     </span>
   );
-  const index = ["Index", ...site.ventures.map((venture) => venture.name), "About"];
-  const writing = ["Essays", ...essays.map((essay) => essay.title)];
+  const names = indexGroups().flatMap((group) => group.entries.map((entry) => entry.title));
   return (
     <a className="menu" href="/projects" data-menu="" aria-label="Go to the index" aria-controls="index" aria-expanded="false">
       <span className="menu-mark" aria-hidden="true">
@@ -283,26 +221,26 @@ function MenuButton({ essays }: { essays: FullEssay[] }) {
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>
       </span>
-      <span className="menu-track" aria-hidden="true">
-        {flow(index, "menu-flow-index")}
-        {flow(writing.length > 1 ? writing : [...writing, "Essays"], "menu-flow-essays")}
-      </span>
       <span className="menu-word" aria-hidden="true">
         <span className="menu-roll">
           <span>Index</span>
-          <span>Essays</span>
+          <span>Home</span>
         </span>
+      </span>
+      <span className="menu-track" aria-hidden="true">
+        {flow(names, "menu-flow-index")}
+        {flow([...site.cover.statement, ...site.cover.statement], "menu-flow-home")}
       </span>
     </a>
   );
 }
 
-function AboutPanel({ index }: { index: number }) {
+function AboutPanel() {
   const { about } = site;
   const links = profiles();
   return (
     <>
-      <PanelBar slug="about" title="About" index={index} />
+      <PanelBar slug="about" title="About" />
       <div className="about-open">
         <p className="about-name">
           {about.name.map((part, i) => (
@@ -320,6 +258,13 @@ function AboutPanel({ index }: { index: number }) {
               {paragraph}
             </p>
           ))}
+          <p data-in="lift" data-at={620}>
+            {site.cover.line}
+          </p>
+          <p className="about-ways" data-in="lift" data-at={650}>
+            <a href="/autobiography">Autobiography</a>
+            <a href="/documentary">Documentary</a>
+          </p>
         </div>
         <ul className="about-links" aria-label="Elsewhere">
           {links.map((link, i) => (
@@ -346,7 +291,7 @@ function AboutPanel({ index }: { index: number }) {
             <h2 id="about-building">What I’m building</h2>
             {site.ventures.map((venture) => (
               <p key={venture.slug}>
-                <a href={venture.url}>{venture.name}</a>. {venture.copy.join(" ")}
+                <a href={venture.url}>{venture.name}</a>: {venture.facts[0].detail}. {venture.copy.join(" ")}
               </p>
             ))}
           </div>
@@ -355,14 +300,17 @@ function AboutPanel({ index }: { index: number }) {
           <div className="entry">
             <h2 id="about-pages">On this site</h2>
             <ul className="about-pages">
-              {pages.map((page) => (
-                <li key={page.href}>
-                  <a className="action" href={page.href}>
-                    <span>{page.name}</span>
-                    <GlyphOn />
-                  </a>
-                </li>
-              ))}
+              {indexGroups()
+                .flatMap((group) => group.entries)
+                .filter((entry) => !entry.panel)
+                .map((entry) => (
+                  <li key={entry.href}>
+                    <a className="action" href={entry.href}>
+                      <span>{entry.title}</span>
+                      <GlyphOn />
+                    </a>
+                  </li>
+                ))}
             </ul>
           </div>
         </section>
@@ -374,66 +322,49 @@ function AboutPanel({ index }: { index: number }) {
   );
 }
 
-export default function Stage({ view, essays }: { view: StageView; essays: FullEssay[] }) {
-  const rows: Row[] = [
-    ...site.ventures.map((venture) => ({ slug: venture.slug, href: `/#${venture.slug}`, title: venture.name, label: venture.label })),
-    { slug: "about", href: "/about", title: "About", label: site.about.label },
-  ];
-  const ventures = site.ventures.length;
-
+export default function Stage({ view }: { view: StageView }) {
   return (
     <div className="on-stage" data-view={view} data-site={site.name}>
-      <a className="skip" href="/projects" data-menu="">
-        Skip to the index
+      <a className="skip" href="#content">
+        Skip to content
       </a>
       <header className="stage-bar">
-        <MenuButton essays={essays} />
+        <MenuButton />
       </header>
       <main id="content" tabIndex={-1}>
-        <div className="home">
-          <h1 className="statement-lines" id="statement" aria-label={site.cover.statement.join(" ")}>
-            {site.cover.statement.map((line) => (
-              <span className="mask" key={line} aria-hidden="true">
-                <span className="line">
-                  <span className="settle">{line}</span>
-                </span>
-              </span>
-            ))}
-          </h1>
-          <Essays essays={essays} />
-        </div>
+        <Home />
       </main>
       <nav className="directory" id="index" aria-labelledby="index-heading">
         <h2 className="directory-heading" id="index-heading" tabIndex={-1}>
-          <span className="mask">
-            <span className="line">{site.indexHeading}</span>
-          </span>
+          {site.indexHeading}
         </h2>
-        <ol className="items">
-          {rows.map((row, i) => (
-            <IndexRow key={row.slug} row={row} index={i} />
+        <div className="groups">
+          {indexGroups().map((group) => (
+            <section className={group.lead ? "group is-lead" : "group"} key={group.name} aria-label={group.name}>
+              <h3 className="group-name">{group.name}</h3>
+              <ul className="items">
+                {group.entries.map((entry) => (
+                  <IndexRow key={entry.href} entry={entry} />
+                ))}
+              </ul>
+            </section>
           ))}
-        </ol>
+        </div>
+        <WhereNext places={wanderings()} />
       </nav>
       <div className="panels">
-        {site.ventures.map((venture, i) => {
+        {site.ventures.map((venture) => {
           const Layout = ventureLayouts[venture.slug];
           return (
-            <section
-              key={venture.slug}
-              className={`panel panel-${venture.slug}`}
-              id={venture.slug}
-              aria-labelledby={`panel-${venture.slug}-title`}
-            >
-              <Layout venture={venture} index={i} />
+            <section key={venture.slug} className={`panel panel-${venture.slug}`} id={venture.slug} aria-labelledby={`panel-${venture.slug}-title`}>
+              <Layout venture={venture} />
             </section>
           );
         })}
         <section className="panel panel-about" id="about" aria-labelledby="panel-about-title">
-          <AboutPanel index={ventures} />
+          <AboutPanel />
         </section>
       </div>
-      <PaperEdges />
       <StageController />
     </div>
   );

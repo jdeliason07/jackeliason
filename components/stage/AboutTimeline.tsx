@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import type { Chapter, Photo } from "@/lib/config";
 
 /**
- * The About panel's story: chapters along a line that draws itself as the panel scrolls.
+ * The story on About, and the autobiography's opening until it has chapters: chapters along a line that draws itself as the panel scrolls.
  * A chapter's dot lights as the line reaches it, its words rise in, and its photos open and
  * drift at different speeds (smaller photos move more, so they seem to float nearer).
  *
@@ -19,7 +19,7 @@ const drift: Record<Photo["size"], number> = { l: 0.04, m: 0.08, s: 0.14 };
 /** The point on screen, from the top, where the line's tip sits as it draws. */
 const READ_LINE = 0.62;
 
-export default function AboutTimeline({ chapters }: { chapters: Chapter[] }) {
+export default function AboutTimeline({ chapters, numbered = true }: { chapters: Chapter[]; numbered?: boolean }) {
   const root = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function AboutTimeline({ chapters }: { chapters: Chapter[] }) {
             <span className="tl-node" aria-hidden="true" />
             <div className="tl-text">
               <p className="tl-kicker">
-                <span className="tl-no">{String(i + 1).padStart(2, "0")}</span> {chapter.kicker}
+                {numbered && <span className="tl-no">{String(i + 1).padStart(2, "0")}</span>} {chapter.kicker}
               </p>
               <h2 className="tl-title">{chapter.title}</h2>
               {chapter.body.map((paragraph) => (

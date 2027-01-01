@@ -10,16 +10,9 @@ export default function SubscribeForm({ id = "subscribe-email" }: { id?: string 
 
   return (
     <form className="subscribe" action={site.newsletter.formAction} method="post">
-      <label htmlFor={id}>New essays by email</label>
-      <div className="subscribe-row studio">
-        <input
-          id={id}
-          type="email"
-          name={site.newsletter.emailFieldName}
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-        />
+      <label htmlFor={id}>Send me new chapters, episodes and essays</label>
+      <div className="subscribe-row">
+        <input id={id} type="email" name={site.newsletter.emailFieldName} required autoComplete="email" placeholder="you@example.com" />
         <button type="submit">Subscribe</button>
       </div>
     </form>
