@@ -23,7 +23,7 @@ npm run lint
 ```
 app/(site)/          the site's routes, root layout, and styles (site.css, cover.css, works.css)
 app/                 rss.xml, feed.xml, sitemap, robots, icons, studio API, global 404
-components/cover/    the opening screen: the greeting whose letters hop (hop.ts), the sample of Trajectory
+components/cover/    the opening screen: the photos (slides.ts) and the greeting whose letters hop (hop.ts)
 components/stage/    the homepage, the index, and the panels, and the script that drives them (controller.ts)
 components/trajectory/  the wall (wall.ts), its page, and the homepage's screensaver
 components/works/    the page of each kind of work, shared with the studio's preview
@@ -106,7 +106,7 @@ EDITOR_PASSWORD=test GITHUB_TOKEN=test GITHUB_API_URL=http://localhost:4600 npm 
 
 ## Trajectory
 
-`/trajectory` is a wall of photos and lines drifting up and to the right. It uses every photo on the About timeline, so adding one there adds it here. Its lines, its introduction, and the sample on the cover are in `site.trajectory` in `lib/config.ts`. Speed, size, spacing, and how often one comes forward are the numbers at the top of `components/trajectory/wall.ts`.
+`/trajectory` is a wall of photos and lines drifting up and to the right. It uses every photo on the About timeline, so adding one there adds it here. Its lines and its introduction are in `site.trajectory` in `lib/config.ts`. Speed, size, spacing, and how often one comes forward are the numbers at the top of `components/trajectory/wall.ts`.
 
 "Start when idle" turns the homepage into Trajectory after 75 seconds without a touch, on that device only. It's off until someone turns it on. The rules for when it may start are in `lib/idle.ts`.
 
@@ -124,15 +124,17 @@ With reduced motion, without JavaScript, or when the browser asks to save data, 
 
 Everything about identity lives in `lib/config.ts`: name, description, email, ventures, social links, X handle, podcast, and newsletter. Components read from it; you should never need to edit a component to change who the site is about.
 
-**The homepage** is the cover (`cover.statement`, one entry per line, and `cover.line`), the latest chapter and episode, the latest essay in full, a list of earlier ones, and the ways to follow. Touch it and the letters and photos nearby hop.
+**The homepage** opens on one photo, fading into the green, with the greeting over it (`cover.statement`, one entry per line). Below are the latest chapter and episode once there are any, the start of the latest essay, a list of earlier ones, and the ways to follow. Touch the greeting and its letters hop.
 
-**The index** is the tall button down the right edge, which slides the view over to `/projects`. Its rows come from `lib/index-entries.ts`. A venture or About opens a full-screen panel in place and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/about`); every other row is an ordinary link. Escape or **Close** returns to the index, and Escape again closes it.
+**The cover's photos** are `cover.photos`. Each holds for ten seconds, then fades to the next, and each visit opens on a different one. To add one, put it on the About timeline first, then list it here with the part to keep on an upright screen and on a wide one. Tall, outdoor photos with faces in the upper half work best. Three to five is plenty.
+
+**The index** is the word in the top right corner, which slides the view over to `/projects` and then reads "Home". Its rows come from `lib/index-entries.ts`. A venture or About opens a full-screen panel in place and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/about`); every other row is an ordinary link. Escape or **Close** returns to the index, and Escape again closes it.
 
 A venture's `label` is the note beside its name in the index (`rest`, swapping to `hover` on hover), `copy` is the panel's paragraphs, and `facts` the term/detail rows. The wordmarks and drawings in each panel are SVG in `components/stage/`; a new venture needs its own panel there.
 
 **The About story** (`about.timeline`) is a run of chapters along a line that draws itself as the panel scrolls. Put photos in `public/about/` and set each one's `src`; any size works, since they're resized for each screen. `ratio` is the crop (width / height) and `size` (`"l"`, `"m"`, `"s"`) how large it sits. The same story opens the autobiography until it has chapters.
 
-**Colour.** The ground is a deep forest green (#0A311D), `--green` and its variants at the top of `app/(site)/site.css`. `--grain` is the fine texture over it, `--sun` is the yellow of the underlines and the play button, and `--paper` the sheets. Each venture panel sets its own background there too.
+**Colour.** The ground is a deep forest green (#0A311D), `--green` and its variants at the top of `app/(site)/site.css`. `--grain` is the fine texture over it, `--sun` is the yellow of the play button and anything switched on, and `--paper` the sheets. Each venture panel sets its own background there too.
 
 Values still needing your input are marked `TODO:`. `npm run build` prints a warning listing each one; it does not fail.
 

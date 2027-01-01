@@ -1,11 +1,11 @@
 import { Fragment } from "react";
 import { site } from "@/lib/config";
 import { getWorks, type Work } from "@/lib/content";
-import { coverSample } from "@/lib/wall-photos";
+import { coverPhotos } from "@/lib/wall-photos";
 import { hrefOf, refOf } from "@/lib/works/kinds";
 import Resume from "../works/Resume";
+import CoverFoot from "./CoverFoot";
 import Hop from "./Hop";
-import Preview from "./Preview";
 
 const listed = (works: Work[]) => works.map((work) => ({ ref: refOf(work), title: work.title, href: hrefOf(work) }));
 
@@ -27,18 +27,36 @@ function Floating({ line, from }: { line: string; from: number }) {
 }
 
 /**
- * The opening screen: whose site this is, the two ways to follow along, and Trajectory drifting by.
+ * Runs as the page is read, before anything paints: each visit opens on the photo after the last
+ * one this browser opened on, and only that one is fetched.
+ */
+const firstPhoto = `(function(){var s=document.querySelectorAll(".slide[data-src]"),n=0;try{var k="jackeliason:photo";n=(parseInt(localStorage.getItem(k),10)||0)%s.length;if(location.pathname==="/")localStorage.setItem(k,n+1)}catch(x){}var i=s[n];if(!i)return;function on(){i.classList.add("is-on");i.removeAttribute("aria-hidden")}i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.decode?i.decode().then(on,on):on()})()`;
+
+/**
+ * The opening screen: one photo, fading into the green, with the greeting over it. The photos and
+ * how each is cropped are site.cover.photos in lib/config.ts; slides.ts changes them.
  */
 export default function Cover() {
-  const chapters = getWorks("chapter");
-  const episodes = getWorks("episode");
-  const { statement, line } = site.cover;
+  const { statement } = site.cover;
   const starts = statement.map((_, n) => statement.slice(0, n).join("").length);
+  const photos = coverPhotos();
   return (
     <section className="cover" id="cover" aria-labelledby="statement">
       <Hop />
+      <div className="slides">
+        {photos.map(({ src, srcSet, sizes, alt, style }) => (
+          // The address waits in data-src until it's this photo's turn.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} className="slide" data-src={src} data-srcset={srcSet} sizes={sizes} alt={alt} style={style} aria-hidden="true" draggable={false} suppressHydrationWarning />
+        ))}
+        <script dangerouslySetInnerHTML={{ __html: firstPhoto }} />
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="slide is-on" src={photos[0].src} srcSet={photos[0].srcSet} sizes={photos[0].sizes} alt={photos[0].alt} style={photos[0].style} />
+        </noscript>
+      </div>
+      <p className="cover-name">{site.name}</p>
       <div className="cover-words">
-        <p className="cover-name">{site.name}</p>
         <h1 className="statement" id="statement" aria-label={statement.join(" ")}>
           {statement.map((words, n) => (
             <span className="statement-line" key={words} aria-hidden="true">
@@ -46,30 +64,10 @@ export default function Cover() {
             </span>
           ))}
         </h1>
-        <p className="cover-line">{line}</p>
-        <ul className="ways">
-          <li>
-            <a className="way way-book" href="/autobiography">
-              <span className="way-name">
-                Autobiography
-                <svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                  <path pathLength={1} d="M3 9C38 3 62 12 97 8s58-6 92-1 66 4 108-2" />
-                </svg>
-              </span>
-              {chapters.length > 0 && <small>Read the chapters</small>}
-            </a>
-          </li>
-          <li>
-            <a className="way way-film" href="/documentary">
-              <span className="way-name">Documentary</span>
-              {episodes.length > 0 && <small>Watch the episodes</small>}
-            </a>
-          </li>
-        </ul>
-        <Resume listed={listed(chapters)} />
-        <Resume listed={listed(episodes)} />
+        <Resume listed={listed(getWorks("chapter"))} />
+        <Resume listed={listed(getWorks("episode"))} />
+        <CoverFoot />
       </div>
-      <Preview items={coverSample()} caption={site.trajectory.caption} />
     </section>
   );
 }

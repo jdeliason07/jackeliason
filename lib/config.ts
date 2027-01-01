@@ -71,7 +71,19 @@ export const site = {
   cover: {
     /** The headline, one entry per line. */
     statement: ["I’m Jack,", "and I just", "love life."],
-    /** Under it, above the two ways to follow along. Also opens About. */
+    /**
+     * The photos behind it, one at a time; each visit opens on the next. They must be on the
+     * About timeline too. `upright` is the part to keep on a phone and `wide` on a computer, as
+     * "across down": 0% is the left or top edge. Tall photos work best, with faces in the upper
+     * half, because the headline sits over the bottom.
+     */
+    photos: [
+      { src: "/about/lake-powell.jpg", upright: "42% 0%", wide: "50% 62%" },
+      { src: "/about/marathon.jpg", upright: "50% 0%", wide: "50% 12%" },
+      { src: "/about/race-against-cancers.jpg", upright: "50% 0%", wide: "50% 45%" },
+      { src: "/about/slingshot.jpg", upright: "60% 0%", wide: "50% 40%" },
+    ],
+    /** One line about what this is, in About and on the homepage's share image. */
     line: "I’m writing my autobiography and filming my documentary as I go.",
   },
 
@@ -208,8 +220,8 @@ export const site = {
   },
 
   /**
-   * Trajectory: the screensaver at /trajectory, a sample of it on the cover, and the one that can
-   * start by itself on the homepage. Its photos are the ones on the About timeline; these lines
+   * Trajectory: the screensaver at /trajectory, and the one that can start by itself on the
+   * homepage. Its photos are the ones on the About timeline; these lines
    * drift between them.
    */
   trajectory: {
@@ -218,8 +230,6 @@ export const site = {
       "I made myself a screensaver that reminds me of the life I want to live.",
       "Some of these are memories. Others are things I hope to experience someday.",
     ],
-    /** The sample on the cover, in the order things drift past: photos by address, lines as written. */
-    sample: ["/about/lake-powell.jpg", "Where next?", "/about/jeep.jpg", "/about/selfie.jpg", "/about/golf.jpg", "/about/slingshot.jpg"],
     lines: [
       { text: "I just love life.", italic: true },
       { text: "Where next?", italic: true },

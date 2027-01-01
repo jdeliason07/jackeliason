@@ -1,38 +1,88 @@
-/*
- * The homepage: the cover, the latest of each series, the essays, and the foot.
- * The index column runs down the right edge, so everything here keeps clear of it.
- */
+/* The homepage: the cover, the latest of each series, the essays, and the foot. */
 
 .home {
-  padding-right: calc(var(--column) + env(safe-area-inset-right));
   padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
 
 /* ---------- The cover ---------- */
 
+/* One photo, fading into the green, with the greeting over the fade. */
 .cover {
   position: relative;
   isolation: isolate;
-  display: grid;
-  gap: clamp(1.1rem, 3svh, 2rem);
-  padding-top: calc(1rem + env(safe-area-inset-top));
-}
-.cover-words {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--edge) 0 calc(var(--edge) + env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(0.55rem + env(safe-area-inset-top)) var(--edge) calc(0.75rem + env(safe-area-inset-bottom)) calc(var(--edge) + env(safe-area-inset-left));
+}
+.slides {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 84%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 58%, transparent);
+  mask-image: linear-gradient(#000 58%, transparent);
+}
+/* Shade under the name and the corner, so both stay readable over a bright sky. */
+.slides::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(rgba(6, 32, 19, 0.88), rgba(6, 32, 19, 0.66) 9%, rgba(6, 32, 19, 0) 28%, rgba(6, 32, 19, 0) 48%, rgba(6, 32, 19, 0.6) 80%);
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--upright);
+  opacity: 0;
+  filter: saturate(0.88) contrast(0.97);
+  user-select: none;
+}
+/* The one before stays put underneath until the new one has faded in over it. */
+.slide.was-on {
+  opacity: 1;
+}
+.slide.is-on {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 2.4s ease;
+}
+@keyframes closer {
+  to {
+    scale: 1.05;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.save-data) .slide:is(.is-on, .was-on) {
+    animation: closer 14s linear forwards;
+  }
+  .js:is(.is-resting, .menu-shown) .slide {
+    animation-play-state: paused;
+  }
 }
 .cover-name {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
+.cover-words {
+  margin-top: auto;
+}
 .statement {
-  margin: 0.55rem 0 0;
+  margin: 0;
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 0.94;
-  font-size: min(15.4vw, 4.6rem);
+  font-size: min(16.2vw, 9.5svh);
   white-space: nowrap;
   cursor: default;
 }
@@ -44,92 +94,8 @@
 .statement .float {
   display: inline-block;
 }
-.cover-line {
-  margin: 1.1rem 0 0;
-  max-width: 24em;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.25rem;
-  line-height: 1.32;
-  text-wrap: pretty;
-}
-
-/* The two ways to follow along: one in a pen's hand, one in a film's frame. */
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.9rem 2rem;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.way {
-  display: block;
-  padding: 0.3rem 0;
-  color: inherit;
-  text-decoration: none;
-}
-.way-name {
-  position: relative;
-  display: block;
-  width: fit-content;
-  padding: 0.16em 0;
-  line-height: 1.1;
-  font-size: min(9.4vw, 2.35rem);
-}
-.way small {
-  display: block;
-  margin-top: 0.3rem;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: var(--soft);
-}
-.way-book .way-name {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: min(10.2vw, 2.55rem);
-  letter-spacing: -0.03em;
-  line-height: 1.02;
-}
-.way-book svg {
-  position: absolute;
-  left: 0;
-  bottom: -0.14em;
-  width: 100%;
-  height: 0.3em;
-  overflow: visible;
-  fill: none;
-  stroke: var(--sun);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.way-book path {
-  vector-effect: non-scaling-stroke;
-}
-.way-film .way-name {
-  font-weight: 600;
-  letter-spacing: -0.05em;
-}
-.way-film .way-name::before,
-.way-film .way-name::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2.5px;
-  background: var(--sun);
-  transition: height 0.45s var(--settle);
-}
-.way-film .way-name::before {
-  top: 0;
-}
-.way-film .way-name::after {
-  bottom: 0;
-}
 .resume {
-  margin: 0.6rem 0 0;
+  margin: 0.9rem 0 0;
   font-size: 1rem;
 }
 .resume a {
@@ -141,140 +107,68 @@
   font-family: var(--serif);
   font-size: 1.1em;
 }
-
-/* A sample of Trajectory. The things in it sit on one long diagonal and go round it together:
-   --at is how far along each one is, --lane how low it enters. */
-.preview {
-  --lap: 90s;
-  --size: 40cqw;
-  --far: 300cqw;
-  --rise: 46cqh;
-  position: relative;
-  min-width: 0;
-}
-.preview-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-.preview-field {
-  position: relative;
-  display: block;
-  height: clamp(9rem, 25svh, 15rem);
-  container-type: size;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent);
-}
-.adrift {
-  --at: var(--narrow);
-  --lane: 34cqh;
-  --w: calc((0.5 * var(--shape, 1) + 0.5) * var(--size));
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: var(--w);
-  transform: translate(calc(-55cqw + var(--far) * var(--at)), calc(var(--lane) - var(--rise) * var(--at)));
-}
-.adrift.is-line {
-  width: max-content;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 9cqw;
-  line-height: 1;
-  letter-spacing: -0.025em;
-}
-.adrift .float {
-  display: block;
-}
-.adrift img {
-  width: 100%;
-  height: auto;
-  border-radius: 3px;
-  background: var(--green-deep);
-  box-shadow: 0 0.9rem 2rem rgba(3, 20, 11, 0.42);
-}
-@keyframes adrift {
-  from {
-    transform: translate(-55cqw, var(--lane));
-  }
-  to {
-    transform: translate(calc(-55cqw + var(--far)), calc(var(--lane) - var(--rise)));
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js:not(.save-data) .adrift {
-    animation: adrift var(--lap) linear infinite;
-    animation-delay: calc(var(--at) * var(--lap) * -1);
-  }
-  .js.is-resting .adrift,
-  .js.menu-shown .adrift,
-  .js .preview[data-paused] .adrift {
-    animation-play-state: paused;
-  }
-}
-.save-data .preview .needs-motion {
-  display: none;
-}
-.preview-caption {
-  display: grid;
-  gap: 0.1rem;
-  padding: 0.6rem var(--edge) 0 calc(var(--edge) + env(safe-area-inset-left));
-}
-.preview-name {
+.cover-foot {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+.come-in {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 600;
-  font-size: 1.5rem;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+  min-height: 2.75rem;
+  color: inherit;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.25rem;
+  text-decoration: none;
 }
-.preview-name .glyph {
-  width: 0.75em;
-  height: 0.75em;
-  color: var(--sun);
-  stroke-width: 2;
+.come-in span {
   transition: transform 0.3s var(--settle);
 }
-.preview-about {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1.5;
-}
-.preview-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.1rem;
-  padding: 0.2rem var(--edge) 0 calc(var(--edge) + env(safe-area-inset-left));
-}
-.preview-controls .small-control {
+.cover-pause {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.9rem;
   padding: 0;
   border: 0;
   background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  color: var(--soft);
+  cursor: pointer;
+}
+.cover-pause svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+}
+.save-data .cover-pause {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-pause {
+    display: none;
+  }
+}
+/* The author's Write button sits in the same corner. */
+.is-author .cover-foot {
+  padding-right: 7.5rem;
+}
+#inside:focus {
+  outline: none;
 }
 @media (hover: hover) {
-  .preview-link:hover .glyph {
-    transform: translate(3px, -3px);
+  .come-in:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
-  .way-film:hover .way-name::before,
-  .way-film:hover .way-name::after {
-    height: 0.15em;
+  .come-in:hover span {
+    transform: translateY(3px);
   }
-}
-@keyframes pen {
-  from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
+  .cover-pause:hover {
+    color: var(--white);
   }
 }
 /* On arrival the greeting hops into place, a letter at a time. */
@@ -295,9 +189,6 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .way-book:is(:hover, :focus-visible) path {
-    animation: pen 0.7s cubic-bezier(0.5, 0, 0.2, 1);
-  }
   .first-entry .statement .float {
     --lean: 11deg;
     animation: hop-in 1.15s cubic-bezier(0.3, 0.1, 0.3, 1) calc(0.08s + var(--i) * 0.032s) backwards;
@@ -307,115 +198,40 @@
   }
 }
 
-@media (min-width: 600px) and (max-width: 899px) {
-  .statement {
-    font-size: min(12vw, 6.5rem);
-  }
-  .cover-line {
-    font-size: 1.45rem;
-  }
-  .way-name {
-    font-size: 2.8rem;
-  }
-  .way-book .way-name {
-    font-size: 3.05rem;
-  }
-  .preview {
-    --size: 27cqw;
-    --far: 210cqw;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 899px) {
-  .adrift {
-    --at: var(--middle);
-  }
-  .adrift.is-line {
-    font-size: 6.2cqw;
-  }
-}
-
-@media (min-width: 900px) {
+/* A screen wider than it is tall, a phone on its side included, has the photo on the right, and the
+   greeting on the green beside it. */
+@media (min-width: 560px) and (min-aspect-ratio: 1/1) {
   .cover {
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-    gap: 0;
-    min-height: max(33rem, calc(100svh - 7rem));
-    padding-top: 1.4rem;
+    --edge: clamp(1.25rem, 3.2vw, 2.5rem);
+    padding-top: calc(min(1rem, 2svh) + env(safe-area-inset-top));
+    padding-bottom: min(1.25rem, 2svh);
   }
-  .cover-words {
-    --edge: 1.75rem;
-    padding-right: 0;
-    padding-bottom: 1.5rem;
+  :root:has(.cover) .stage-bar {
+    top: calc(min(1rem, 2svh) + env(safe-area-inset-top));
+    right: calc(clamp(1.25rem, 3.2vw, 2.5rem) - 0.9rem + env(safe-area-inset-right));
   }
-  .statement {
-    margin-top: 1.1rem;
-    font-size: min(8.7vw, 17.5svh);
-  }
-  .cover-line {
-    margin-top: auto;
-    padding-top: 1.5rem;
-    font-size: clamp(1.25rem, 1.65vw, 1.75rem);
-  }
-  .ways {
-    gap: 0.35rem clamp(2rem, 3.4vw, 3.5rem);
-  }
-  .way-name {
-    font-size: clamp(2.1rem, 3.35vw, 3.6rem);
-  }
-  .way-book .way-name {
-    font-size: clamp(2.3rem, 3.65vw, 3.9rem);
-  }
-  .preview {
-    --size: min(41cqw, 36cqh);
-    --far: 192cqw;
-    --rise: 52cqh;
-    display: flex;
-    flex-direction: column;
-    margin-top: -1.4rem;
-  }
-  .preview-link {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .preview-field {
-    flex: 1;
+  .slides {
+    inset: 0 0 0 34%;
     height: auto;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent), linear-gradient(#000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 93%, transparent), linear-gradient(#000 88%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 44%), linear-gradient(#000 78%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 44%), linear-gradient(#000 78%, transparent);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
-  /* Two lanes, high and low, so neighbours never meet. */
-  .adrift {
-    --at: var(--wide);
-    --lane: 74cqh;
+  .slides::after {
+    background: linear-gradient(200deg, rgba(6, 32, 19, 0.72), rgba(6, 32, 19, 0) 26%);
   }
-  .adrift:nth-child(even) {
-    --lane: 20cqh;
+  .slide {
+    object-position: var(--wide);
   }
-  .adrift.is-line {
-    --lane: 36cqh;
-    font-size: clamp(2.4rem, 11cqw, 5rem);
+  .statement {
+    font-size: min(8.3vw, 17svh);
   }
-  .preview-caption {
-    padding: 0.5rem 0 1.5rem 3rem;
+  .cover-foot {
+    margin-top: min(1.4rem, 2svh);
   }
-  .preview-name {
-    font-size: 1.75rem;
-  }
-  .preview-controls {
-    position: absolute;
-    right: 1.5rem;
-    bottom: 1.1rem;
-    padding: 0;
-  }
-}
-@media (min-width: 900px) and (max-width: 1179px) {
-  .preview-controls {
-    flex-direction: column;
-    align-items: flex-end;
-    bottom: 0.6rem;
+  .come-in {
+    font-size: 1.4rem;
   }
 }
 
@@ -527,9 +343,6 @@
 
 .ledger {
   padding: clamp(2.5rem, 7vw, 5rem) var(--edge) 0;
-}
-.cover + .ledger {
-  padding-top: 1.5rem;
 }
 .ledger-heading {
   max-width: 54rem;

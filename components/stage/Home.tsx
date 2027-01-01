@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { site } from "@/lib/config";
-import { getLinks, getWorks, opening, renderWork, type Work } from "@/lib/content";
+import { getLinks, getWorks, opening, type Work } from "@/lib/content";
 import { formatDate, readingMinutes } from "@/lib/format";
 import { wanderings } from "@/lib/index-entries";
 import { splitBody } from "@/lib/works/body";
@@ -10,7 +10,6 @@ import { lifeLabel } from "@/lib/works/when";
 import Cover from "../cover/Cover";
 import DraftLabel from "../DraftLabel";
 import Follow from "../Follow";
-import Prose from "../Prose";
 import WhereNext from "../WhereNext";
 import { WorkList } from "../works/ArchivePage";
 import { numberLabel } from "../works/parts";
@@ -82,11 +81,10 @@ function LatestEpisode({ episode, label }: { episode: Work; label: string }) {
   );
 }
 
-/** The latest essay in full on its own sheet, then the rest as a list. */
-async function Essays() {
+/** The opening of the latest essay on its own sheet, then the rest as a list. */
+function Essays() {
   const [latest, ...older] = getWorks("essay");
   if (!latest) return null;
-  const { html } = await renderWork(latest);
   const shown = older.slice(0, 8);
   return (
     <section className="ledger" aria-labelledby="ledger-heading">
@@ -104,7 +102,16 @@ async function Essays() {
             <a href={hrefOf(latest)}>{latest.title}</a>
           </h3>
           <blockquote className="pull">{latest.summary}</blockquote>
-          <Prose html={html} />
+          <div className="entry">
+            {opening(latest).map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+          <p className="leaf-actions">
+            <a href={hrefOf(latest)}>
+              Keep reading<span className="sr"> {latest.title}</span>
+            </a>
+          </p>
         </div>
       </article>
       {shown.length > 0 && (
@@ -124,8 +131,10 @@ export default function Home() {
   return (
     <div className="home">
       <Cover />
-      <Latest />
-      <Essays />
+      <div id="inside" tabIndex={-1}>
+        <Latest />
+        <Essays />
+      </div>
       <footer className="home-foot">
         <h2>Stay in touch</h2>
         <Follow formId="subscribe-home" />

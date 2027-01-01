@@ -282,4 +282,3 @@ input[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--accent)!important}
 .look-back .field .row{flex-wrap:wrap}
 ::view-transition-old(root){display:none}
 ::view-transition-new(root){animation:none}
-::view-transition-old(field){display:none}

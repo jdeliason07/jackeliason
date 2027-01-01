@@ -9,7 +9,7 @@ import StageController from "./StageController";
 import { KorvoWordmark, RaceWordmark, VatesWordmark } from "./Wordmarks";
 
 /**
- * The homepage (Home.tsx), and a column down the right edge. The column slides the whole view
+ * The homepage (Home.tsx), and a word in the top right corner. The word slides the whole view
  * left onto the index, a page of its own, and back again. In the index, a venture or About opens
  * in place into its own full-screen panel; every other row is an ordinary link to a page.
  *
@@ -193,43 +193,15 @@ function VatesPanel({ venture }: { venture: Venture }) {
 
 const ventureLayouts = { korvo: KorvoPanel, "race-against-cancers": RacePanel, vates: VatesPanel };
 
-/**
- * The button that opens the index: a column the full height of the right edge, with the names in
- * the index running up it. When the index opens, the column slides across with it and reads the
- * greeting back.
- */
+/** The button that opens the index: one word in the corner, which reads "Home" once it's open. */
 function MenuButton() {
-  const flow = (names: string[], className: string) => (
-    <span className={`menu-flow ${className}`}>
-      {[0, 1].map((copy) => (
-        <span className="menu-run" key={copy}>
-          {names.map((name, i) => (
-            <Fragment key={`${name}-${i}`}>
-              <span>{name}</span>
-              <i />
-            </Fragment>
-          ))}
-        </span>
-      ))}
-    </span>
-  );
-  const names = indexGroups().flatMap((group) => group.entries.map((entry) => entry.title));
   return (
     <a className="menu" href="/projects" data-menu="" aria-label="Go to the index" aria-controls="index" aria-expanded="false">
-      <span className="menu-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
-      </span>
       <span className="menu-word" aria-hidden="true">
         <span className="menu-roll">
           <span>Index</span>
           <span>Home</span>
         </span>
-      </span>
-      <span className="menu-track" aria-hidden="true">
-        {flow(names, "menu-flow-index")}
-        {flow([...site.cover.statement, ...site.cover.statement], "menu-flow-home")}
       </span>
     </a>
   );

@@ -1,5 +1,5 @@
 /**
- * The homepage stage (components/stage/Stage.tsx). The column on the right edge slides the view
+ * The homepage stage (components/stage/Stage.tsx). The word in the corner slides the view
  * left onto the index, a page beside the homepage. A row of the index with a data-slug opens in
  * place into its panel; a row without one is an ordinary link, and is left to the browser. Both
  * the drawer and the panels run on the browser's own history and Web Animations; nothing here re-renders React.
@@ -62,13 +62,13 @@ export function startStage(): () => void {
   const focusOn = (element: HTMLElement, keyboard = false) =>
     element.focus({ preventScroll: true, focusVisible: keyboard } as FocusOptions);
 
-  /* ---------- The column and the index page ---------- */
+  /* ---------- The corner and the index page ---------- */
 
   type Drawer = { animations: Animation[]; phase: "opening" | "open" | "closing"; token?: object | null };
   let drawer: Drawer | null = null;
 
-  // The homepage and the index sit side by side, with the column between them. Going to the index
-  // slides all three left together until the column reaches the left edge; going back slides them right.
+  // The homepage and the index sit side by side. Going to the index slides both left; going back
+  // slides them right. The word stays where it is and changes.
   function drawerSpecs(): Spec[] {
     const specs: Spec[] = [];
     const add = (element: Element | null, frames: Keyframe[], delay: number, duration: number, easing = unfold) => {
@@ -78,11 +78,10 @@ export function startStage(): () => void {
       add(directory, [{ opacity: 0 }, { opacity: 1 }], 0, 180, "linear");
       return specs;
     }
-    const shift = innerWidth - bar.getBoundingClientRect().width;
+    const shift = innerWidth;
     const slide = "cubic-bezier(.7,0,.16,1)";
     const travel = 980;
     add(main, [{ transform: "none" }, { transform: `translateX(${-shift}px)` }], 0, travel, slide);
-    add(bar, [{ transform: "none" }, { transform: `translateX(${-shift}px)` }], 0, travel, slide);
     add(directory, [{ transform: `translateX(${shift}px)` }, { transform: "none" }], 0, travel, slide);
 
     // The index writes itself in as it arrives. However long the list, it's all there when the slide ends.
@@ -561,6 +560,11 @@ export function startStage(): () => void {
   });
   on(calm, "change", () => location.reload());
 
+  // Past the cover the word is over paper, so it gets a ground of its own (site.css).
+  const cover = $(".cover", main);
+  const corner = new IntersectionObserver(([entry]) => root.classList.toggle("past-cover", !entry.isIntersecting), { rootMargin: "-72px 0px 0px 0px" });
+  if (cover) corner.observe(cover);
+
   /* ---------- Start ---------- */
 
   showDrawer(false);
@@ -571,6 +575,7 @@ export function startStage(): () => void {
 
   return () => {
     lifetime.abort();
+    corner.disconnect();
     cancelAnimationFrame(resizing);
     if (current) {
       for (const animation of current.animations) animation.cancel();
@@ -583,7 +588,7 @@ export function startStage(): () => void {
     main.inert = false;
     directory.inert = false;
     bar.inert = false;
-    root.classList.remove("is-covered", "panel-open", "menu-open", "menu-shown", "menu-moving");
+    root.classList.remove("is-covered", "panel-open", "menu-open", "menu-shown", "menu-moving", "past-cover");
     shell.classList.remove("is-set");
   };
 }

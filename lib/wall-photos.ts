@@ -27,10 +27,11 @@ export const wallPhotos = () =>
     return { src: props.src, srcSet: props.srcSet, sizes: props.sizes, width: photo.width, height: photo.height };
   });
 
-/** What drifts past on the cover: small photos and lines, in the order config gives them. */
-export type Adrift = { photo: StillPhoto } | { line: string };
-export const coverSample = (): Adrift[] =>
-  site.trajectory.sample.map((each) => {
-    const photo = stillPhotos().find((candidate) => candidate.src === each);
-    return photo ? { photo } : { line: each };
+/** The cover's photos, sized for a screenful, each with its crop on an upright and a wide screen. */
+export const coverPhotos = () =>
+  site.cover.photos.map(({ src, upright, wide }) => {
+    const photo = stillPhotos().find((candidate) => candidate.src === src);
+    if (!photo) throw new Error(`site.cover.photos: ${src} isn't one of the About timeline's photos (lib/config.ts)`);
+    const { props } = getImageProps({ ...photo, sizes: "(min-aspect-ratio: 1/1) 67vw, 140vw" });
+    return { src: props.src, srcSet: props.srcSet, sizes: props.sizes, alt: photo.alt, style: { "--upright": upright, "--wide": wide } as React.CSSProperties };
   });

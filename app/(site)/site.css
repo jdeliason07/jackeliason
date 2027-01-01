@@ -17,7 +17,7 @@
   --green-ink: #0f3a22;
   --green-rgb: 10, 49, 29;
   --film: #07190f;
-  /* Warm light: the underlines, the play button, and whatever is switched on. */
+  /* Warm light: the play button, and whatever is switched on. */
   --sun: #ffe28a;
   --sun-rgb: 255, 226, 138;
   /* A fine, even grain over the green, like the cloth on a book, so it isn't a flat screen colour. */
@@ -39,8 +39,6 @@
   --measure: 65ch;
   --gutter: 1.25rem;
   --edge: 1.25rem;
-  /* The width of the index button down the right edge of the homepage. */
-  --column: 3.5rem;
   --paper: #fdfcf9;
   --ground: 1.5rem;
   --inset: 0rem;
@@ -1105,140 +1103,36 @@ html:has(.on-stage)::-webkit-scrollbar {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The index button: a column the full height of the right edge, the index's names running up it */
+/* The index button: one word in the corner. It stays there as the page moves. */
 .stage-bar {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: calc(0.55rem + env(safe-area-inset-top));
+  right: calc(var(--edge) - 0.9rem + env(safe-area-inset-right));
   z-index: 5;
-  width: calc(var(--column) + env(safe-area-inset-right));
 }
 .js .stage-bar {
   position: fixed;
 }
 .menu {
-  position: absolute;
-  inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: calc(1rem + env(safe-area-inset-top)) env(safe-area-inset-right) calc(1rem + env(safe-area-inset-bottom)) 0;
-  overflow: hidden;
-  background: var(--green-deep);
-  box-shadow: inset 1px 0 0 var(--hair);
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 99px;
   color: var(--white);
-  text-decoration: none;
-  touch-action: manipulation;
-  transition: color 0.35s var(--settle);
-}
-/* On hover, white sweeps in from the edge of the screen. */
-.menu::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--white);
-  transform: scaleX(0);
-  transform-origin: right;
-}
-.menu-open .menu::before {
-  transform-origin: left;
-  transition: transform 0.6s var(--settle);
-}
-.menu > * {
-  position: relative;
-}
-.menu:focus-visible {
-  outline-offset: -0.4rem;
-}
-.menu-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: min(2.75rem, calc(var(--column) - 0.9rem));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px currentColor;
-  transition: scale 0.25s var(--settle);
-}
-.menu-mark svg {
-  width: 48%;
-  height: 48%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 0.6s var(--settle);
-}
-.menu:active .menu-mark {
-  scale: 0.88;
-}
-.menu-open .menu-mark svg {
-  transform: rotate(180deg);
-}
-.menu-track {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  margin: 1rem 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
-  mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
-}
-.menu-flow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: menu-flow 36s linear infinite;
-  transition: opacity 0.5s var(--settle);
-}
-.menu-flow-home {
-  opacity: 0;
-  animation-direction: reverse;
-}
-.menu-open .menu-flow-index {
-  opacity: 0;
-}
-.menu-open .menu-flow-home {
-  opacity: 1;
-}
-.menu-run {
-  writing-mode: vertical-rl;
-  text-orientation: sideways;
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  padding-bottom: 0.4em;
-  font-family: var(--sans);
   font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  font-size: calc(var(--column) * 0.4);
-  opacity: 0.62;
-  white-space: nowrap;
-}
-.menu-run i {
-  flex: none;
-  width: 0.2em;
-  height: 0.2em;
-  border-radius: 50%;
-  background: currentColor;
-}
-.menu-word {
-  flex: none;
-  margin-top: 0.55rem;
-  height: 1.3em;
-  overflow: clip;
-  font-weight: 600;
-  font-size: 1rem;
   letter-spacing: -0.03em;
   line-height: 1.3;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 0.35s var(--settle);
+}
+:is(.past-cover, .menu-open) .menu {
+  background: var(--green-deep);
+}
+.menu-word {
+  height: 1.3em;
+  overflow: hidden;
 }
 .menu-roll,
 .menu-roll span {
@@ -1250,11 +1144,6 @@ html:has(.on-stage)::-webkit-scrollbar {
 }
 .menu-open .menu-roll {
   transform: translateY(-50%);
-}
-@keyframes menu-flow {
-  to {
-    transform: translateY(-50%);
-  }
 }
 
 /* Index: below the homepage without the script, a page of its own beside it with it. What to read
@@ -2033,9 +1922,6 @@ html:has(.on-stage)::-webkit-scrollbar {
 }
 
 @media (min-width: 600px) {
-  :root {
-    --column: 5rem;
-  }
   .race-figures {
     grid-template-columns: auto auto auto;
     align-items: end;
@@ -2063,7 +1949,6 @@ html:has(.on-stage)::-webkit-scrollbar {
 @media (min-width: 900px) {
   :root {
     --inset: 1.25rem;
-    --column: 6.25rem;
   }
   .groups {
     flex: 1;
@@ -2266,7 +2151,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   inset: 0;
   z-index: 4;
   padding-top: calc(2.5rem + env(safe-area-inset-top));
-  padding-left: calc(var(--column) + var(--edge));
+  padding-left: calc(var(--edge) + env(safe-area-inset-left));
   padding-right: calc(var(--edge) + env(safe-area-inset-right));
   padding-bottom: calc(var(--ground) + env(safe-area-inset-bottom));
   overflow-x: clip;
@@ -2274,17 +2159,14 @@ html:has(.on-stage)::-webkit-scrollbar {
   overscroll-behavior: contain;
   scrollbar-width: none;
   visibility: hidden;
-  transform: translateX(calc(100vw - var(--column)));
+  transform: translateX(100vw);
 }
 .js.menu-shown .directory {
   visibility: visible;
   transform: none;
 }
 .js.menu-shown main {
-  transform: translateX(calc(var(--column) - 100vw));
-}
-.js.menu-shown .stage-bar {
-  transform: translateX(calc(100% - 100vw));
+  transform: translateX(-100vw);
 }
 html.menu-shown,
 html.panel-open {
@@ -2293,13 +2175,10 @@ html.panel-open {
 html:is(.menu-shown, .panel-open) .edit-button {
   visibility: hidden;
 }
-html:has(.on-stage) .edit-button {
-  right: calc(var(--column) + 0.75rem + env(safe-area-inset-right));
-}
 @media (min-width: 900px) {
   .js .directory {
     padding-top: calc(3.5rem + env(safe-area-inset-top));
-    padding-left: calc(var(--column) + 3rem);
+    padding-left: 3rem;
     padding-right: 3rem;
   }
 }
@@ -2340,16 +2219,7 @@ html:has(.on-stage) .edit-button {
     transition: opacity 0.3s var(--settle);
   }
   .menu:hover {
-    color: var(--green);
-  }
-  .menu:hover::before {
-    transform: none;
-  }
-  html:not(.menu-open) .menu:hover .menu-mark svg {
-    transform: translateX(3px);
-  }
-  .menu-open .menu:hover .menu-mark svg {
-    transform: rotate(180deg) translateX(3px);
+    background: var(--green-deep);
   }
   .groups:has(.item-link:hover, .item-link:focus-visible)
     .item-link:not(:hover, :focus-visible)
@@ -2430,40 +2300,6 @@ html:has(.on-stage) .edit-button {
 }
 ::view-transition-new(root) {
   animation: none;
-}
-/* Opening Trajectory from the cover, its strip opens out to fill the screen; coming
-   back, it settles into its place again. On any other journey it just comes and goes. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .preview-field,
-  .js .wall .wall-field {
-    view-transition-name: field;
-  }
-}
-::view-transition-group(field) {
-  animation-duration: 0.9s;
-  animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
-}
-::view-transition-old(field),
-::view-transition-new(field) {
-  height: 100%;
-  object-fit: cover;
-  animation-duration: 0.9s;
-}
-::view-transition-old(field):only-child {
-  display: none;
-}
-::view-transition-new(field):only-child {
-  animation: none;
-}
-@keyframes menu-in {
-  from {
-    transform: translateX(100%);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .first-entry .menu {
-    animation: menu-in 0.9s var(--settle) 0.2s backwards;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
