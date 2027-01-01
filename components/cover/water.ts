@@ -47,7 +47,7 @@ export function startWater(cover: HTMLElement, canvas: HTMLCanvasElement): () =>
         const age = t - k * 0.13;
         if (age <= 0) continue;
         const radius = SPEED * age * (1 - age / (LIFE * 2.6)) * (0.35 + 0.65 * ring.power);
-        const fade = Math.pow(1 - t / LIFE, 2) * (0.62 - k * 0.17) * ring.power;
+        const fade = Math.pow(1 - t / LIFE, 2) * (0.8 - k * 0.2) * ring.power;
         pen!.beginPath();
         pen!.ellipse(ring.x, ring.y, radius, radius * SQUASH, 0, 0, Math.PI * 2);
         pen!.lineWidth = 2.4 - k * 0.6;

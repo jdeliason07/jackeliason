@@ -61,7 +61,7 @@ export const site = {
   /** Canonical production domain: apex, https, no trailing slash. */
   url: "https://jackeliason.com",
 
-  /** Where the in-site editor commits essays (see README.md, "Writing from the site"). */
+  /** Where the studio commits what's published (see README.md, "The studio"). */
   repository: { owner: "jdeliason07", name: "jackeliason", branch: "main" },
 
   /** The default description used by search engines and link previews. */

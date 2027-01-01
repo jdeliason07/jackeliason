@@ -8,7 +8,7 @@ number: 1                      # the number printed on the chapter
 # happened: "2026-07"          # a year, a month, or a day
 # until: "2026-09"
 # approximate: true            # prints "Around"
-# period: "The summer I turned 22"   # your own words, printed instead of the dates
+# period: "The summer before college"   # your own words, printed instead of the dates
 # place: "Where it happened"
 # written: "2027-01-20"
 # related: ["episode/its-slug"]      # write a link once; it appears on both pages

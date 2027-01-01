@@ -1,8 +1,10 @@
 # jackeliason.com
 
-The personal site and essay ledger of Jack Eliason. The essays are the permanent record; everything else is a snapshot of the present.
+Jack Eliason's site: an autobiography written and a documentary filmed as he goes, his essays, a screensaver called Trajectory, and the things he's building.
 
-Next.js (App Router), TypeScript, and plain CSS (`app/(site)/site.css`). Every page is generated at build time from Markdown in `content/`. There is no database or CMS: essays are files in the repository, written in an editor or on the site itself (see [Writing from the site](#writing-from-the-site)).
+Next.js (App Router), TypeScript, and plain CSS. Every page is generated at build time from Markdown in `content/`. There is no database or CMS: each work is one file in the repository, written in an editor or in the site's own studio at `/write`.
+
+**This repository is public.** Anything committed to it can be read by anyone, including files marked as drafts, and stays in its history. Keep unpublished writing on your own device.
 
 ## Local development
 
@@ -13,76 +15,74 @@ npm install
 npm run dev        # http://localhost:3000, drafts visible
 npm run build      # production build; validates all content
 npm run start      # serve the production build
+npm test           # ordering, links, publication, the studio, the screensaver's rules
 npm run typecheck
 npm run lint
 ```
 
 ```
-app/(site)/       the site's routes and root layout: /, /projects, /about, /essays/[slug], /now, /library, /trajectory, /write
-app/              shared: rss.xml, sitemap, robots, icons, editor API, global 404
-components/stage/ the home page: the essays, the index drawer, and the full-screen panels (Stage.tsx), and the script that drives them (controller.ts)
-components/       PageShell (nav and footer of inner pages), SubscribeForm, Prose
-content/essays/   one Markdown file per essay
-content/now.md    the Now page
-lib/config.ts     identity, cover, ventures, about, links, newsletter: edit this, not components
-lib/content.ts    loads and validates content
-assets/fonts/     fonts for preview images
+app/(site)/          the site's routes, root layout, and styles (site.css, cover.css, works.css)
+app/                 rss.xml, feed.xml, sitemap, robots, icons, studio API, global 404
+components/cover/    the opening screen: the floating letters and water (water.ts), the sample of Trajectory
+components/stage/    the homepage, the index, and the panels, and the script that drives them (controller.ts)
+components/trajectory/  the wall (wall.ts), its page, and the homepage's screensaver
+components/works/    the page of each kind of work, shared with the studio's preview
+components/studio/   the studio at /write
+content/             what's published: one Markdown file per work, plus now.md and library.md
+templates/           examples to copy; never published
+lib/config.ts        identity, cover, ventures, About, Trajectory, links, newsletter: edit this, not components
+lib/content.ts       loads and validates content
+lib/works/           the rules for each kind of work, and the orders and links between them
 ```
 
-## Publishing an essay
+## What can be published
 
-1. Create `content/essays/<slug>.md`. The filename is the URL: `on-simplicity.md` becomes `/essays/on-simplicity`. Use lowercase letters, numbers, and hyphens.
-2. Add frontmatter:
+| Kind | File | Address |
+|---|---|---|
+| Chapter | `content/chapters/<slug>.md` | `/autobiography/<slug>` |
+| Episode | `content/episodes/<slug>.md` | `/documentary/<slug>` |
+| Essay | `content/essays/<slug>.md` | `/essays/<slug>` |
+| Annual letter | `content/letters/<slug>.md` | `/letters/<slug>` |
+| Experiment | `content/experiments/<slug>.md` | `/experiments/<slug>` |
+| Now | `content/now.md` | `/now` |
+| Library | `content/library.md` | `/library` |
 
-   ```yaml
-   ---
-   title: "On Simplicity"
-   date: "2026-11-23"
-   summary: "A brief examination of simplicity as a governing principle."
-   updated: "2026-12-01"   # optional; shows "Updated 2026-12-01"
-   draft: true             # optional; defaults to false
-   ---
-   ```
+The filename is the address: lowercase letters, numbers, and hyphens. It never changes once published, whatever happens to the title or the order.
 
-3. Write the essay in Markdown below the frontmatter.
-4. Commit and push to `main`. Vercel builds and deploys it.
+Copy the matching file from `templates/` to start; each one lists every field it can have. Commit to `main` and Vercel deploys it. Nothing else needs registering: a work appears on the homepage, its series or archive, the timeline, the pages it's linked to, the feeds, the sitemap, and gets its own preview image. Until the first chapter and the first episode, their pages show a title page made from the About photos. Annual letters, Experiments, Now, and Library stay out of the index until they have something in them, and their addresses lead somewhere useful meanwhile.
 
-Nothing else needs registering. The essay appears in the list on the home page, the RSS feed, and the sitemap, and gets its own preview image.
+**Three orders.** A chapter's or episode's `number` is where it falls in the telling: contents, previous, and next. If it should be read somewhere other than its number, add `order` (`order: 2.5` falls between 2 and 3). `date` is when it was published, and decides what's "latest". `happened` is when it was lived (`"2026"`, `"2026-07"`, or `"2026-07-14"`, with `until`, `approximate: true`, or your own words in `period`), and places it on the timeline.
 
-The `summary` is the excerpt on the home page and the pull quote under the essay's title, and is used for search descriptions, link previews, and RSS.
+**Links between works.** Write a link once, on either side, and it shows on both pages: `related: ["episode/first-light"]`. Use `sameMoment` instead when both tell the same event, and the timeline keeps them together. A link to a draft stays hidden until the draft is published.
 
-**Writing.** Start sections at `##`; the title is already the page's heading. Supported: headings, emphasis, links, block quotes, lists, horizontal rules (`---`), code blocks, tables, and footnotes:
+**Postscripts.** To add something later without touching the original, put a marker on its own line after the text, then the note: `<!-- postscript 2031-05-02 -->`.
+
+**Transcripts.** An episode's transcript goes after its notes, under `<!-- transcript -->` on its own line.
+
+**Film.** `youtube` takes a link or an id. Nothing loads from YouTube until someone presses play. For a file hosted elsewhere, use `video` with an https link to an mp4, and `captions` with a `.vtt` in `public/`. Keep video files out of this repository.
+
+**Writing.** Start sections at `##`; the title is already the page's heading. Supported: headings, emphasis, links, block quotes, lists, horizontal rules (`---`), code blocks, tables, and footnotes (`[^1]`). Raw HTML is not rendered.
+
+**Images.** Put them in `public/` beside the address they belong to, e.g. `public/autobiography/<slug>/photo.jpg`, and name them by filename. Words in quotes become a caption:
 
 ```markdown
-A claim that needs a source.[^1]
-
-[^1]: The source.
+![What the photo shows](photo.jpg "The caption")
 ```
 
-Raw HTML is not rendered.
+**Validation.** The build stops with a message naming the file and the field if something's wrong: a missing or misspelled field, a date that isn't real, a number used twice, a link to nothing, a file that isn't there. There is no scheduled publishing: a work goes live on the next deploy, whatever its date.
 
-**Images.** Put files in `public/essays/<slug>/` and reference them by filename or full path:
+**Drafts.** `draft: true` keeps a file off the live site: no page, no preview image, and nothing in any list, link, feed, or sitemap. In `npm run dev` drafts show, with a label. It does not make the file private.
 
-```markdown
-![A description of the image](photo.jpg)
-![A description of the image](/essays/on-simplicity/photo.jpg)
-```
+## The studio
 
-The build fails if an image is missing, and sizes each image so it never shifts the page.
+`/write` opens the studio, as does the small **+** at the foot of each page. It asks for a password, then shows only the fields the format needs.
 
-**Validation.** The build stops with a message naming the file and field if frontmatter is wrong: a missing title, date, or summary; a date that is not a real `YYYY-MM-DD` date; `updated` earlier than `date`; `draft` written as text (`"true"`) instead of `true`; an unknown field (so a typo like `darft: true` cannot publish a draft by accident); or two files with the same slug.
+- **Preview** builds the real page in your browser. Nothing is sent anywhere.
+- **Save privately on this device** keeps a draft in this browser only. It doesn't follow you to another device, and clearing the browser's data deletes it. Export and restore are under "Drafts on this device".
+- **Publish** commits the work to `main` through the GitHub API. It's public from then on, and live about a minute later.
+- **Photos** are resized and lose their metadata, location included, before they're added to the repository. They're public as soon as they're added.
 
-**Dates.** Essays are ordered newest first by `date`, then by filename. There is no scheduled publishing: a non-draft essay goes live on the next deploy, whatever its date.
-
-### Drafts
-
-Add `draft: true`. In `npm run dev`, drafts appear everywhere with a **Draft** label so you can preview them. Production builds leave them out completely: no page, no preview image, and absent from the home page, RSS, and sitemap. Delete the line (or set `draft: false`) to publish.
-
-## Writing from the site
-
-The **+** in the corner of the home page writes a new essay; on an essay's own page it edits that essay. It asks for a password, then opens the editor at `/write`. **Publish** commits the essay to `content/essays/` on `main` through the GitHub API, so Vercel deploys it like any push: it is live about a minute later. Tick **Draft** to save without publishing.
-
-The editor checks every essay against the same rules as the build before it saves, so it cannot commit an essay that would break a deploy. That includes images: add them to `public/essays/<slug>/` on `main` before publishing, or save the essay as a draft until they are there. If an essay changed since you opened it, the save is refused rather than overwriting the newer version. An essay keeps its URL once published, so links to it never break.
+Everything is checked by the build's own rules before it's saved, so the studio can't commit something that would break a deploy. If a work changed since you opened it, the save is refused rather than overwriting the newer version.
 
 ### Setup (once)
 
@@ -92,52 +92,45 @@ The editor checks every essay against the same rules as the build before it save
    - `GITHUB_TOKEN`: the token from step 1.
 3. **Redeploy** (Deployments → the latest → Redeploy) so the settings take effect.
 
-Until both are set, the + still appears, and the password prompt explains what's missing. Changing `EDITOR_PASSWORD` signs out every session. A session lasts 12 hours.
+Until both are set, the password prompt explains what's missing. Changing `EDITOR_PASSWORD` signs out every session. A session lasts 12 hours.
 
-## The Library
+Publishing works only from the production deployment. Preview deployments and local development can open the studio but not publish. To work on publishing itself, use the stand-in for GitHub, which keeps everything in memory:
 
-`/library` shows books you've read and music you love as two numbered, ruled lists. Edit them in `lib/library.ts`:
-
-- **Books:** `{ title, author }`
-- **Songs:** `{ title, artist }`
-
-The build warns while the template entries (marked `placeholder`) remain.
-
-## The Trajectory wall
-
-`/trajectory` is a wall of photos and lines drifting up and to the right. It uses every photo on the About timeline, so adding one there adds it here. Edit the lines in `site.trajectory` in `lib/config.ts`. Speed, size, spacing, and how often one comes forward are the numbers at the top of `components/trajectory/wall.ts`. With reduced motion, or without JavaScript, it is a still page of the same photos and lines.
-
-## Updating the Now page
-
-Edit `content/now.md` and change `updated` to today's date. The page renders whatever `##` sections the file contains.
-
-## Books
-
-- *Walden* — Henry David Thoreau
-- [The essay title](https://example.com/essay) — Author
+```bash
+npx tsx tests/github.ts 4600
 ```
+
+```bash
+EDITOR_PASSWORD=test GITHUB_TOKEN=test GITHUB_API_URL=http://localhost:4600 npm run dev
+```
+
+## Trajectory
+
+`/trajectory` is a wall of photos and lines drifting up and to the right. It uses every photo on the About timeline, so adding one there adds it here. Its lines, its introduction, and the sample on the cover are in `site.trajectory` in `lib/config.ts`. Speed, size, spacing, and how often one comes forward are the numbers at the top of `components/trajectory/wall.ts`.
+
+"Start when idle" turns the homepage into Trajectory after 75 seconds without a touch, on that device only. It's off until someone turns it on. The rules for when it may start are in `lib/idle.ts`.
+
+With reduced motion, without JavaScript, or when the browser asks to save data, it's a still page of the same photos and lines.
 
 ## Identity, ventures, and links
 
 Everything about identity lives in `lib/config.ts`: name, description, email, ventures, social links, X handle, podcast, and newsletter. Components read from it; you should never need to edit a component to change who the site is about.
 
-**The home page** is the essays. `/` shows the statement in the top left (`cover.statement`, one array entry per line), then every essay, newest first, printed in full, each on its own sheet of paper (`essays.intro` is the line above the list; `/essays` redirects here). The tall button down the right edge slides the view over to the index (`/projects`), a page of its own beside the essays: one row per venture, then About. Each row opens a full-screen panel and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/about`), so every panel can be linked to directly; Escape or **Close** returns to the index, and Escape again closes it.
+**The homepage** is the cover (`cover.statement`, one entry per line, and `cover.line`), the latest chapter and episode, the latest essay in full, a list of earlier ones, and the ways to follow. The cover is water: click it and a ring spreads, and the letters and photos bob as it passes.
 
-A venture's `label` is the line above its name in the index (`rest`, swapping to `hover` on hover), `copy` is the panel's paragraphs, and `facts` the term/detail rows. The wordmarks and drawings in each panel are SVG in `components/stage/` (`Wordmarks.tsx`, `Stage.tsx`); a new venture needs its own panel there. `raceFigures` are the three figures in the Race Against Cancers panel, `vatesLine` the line in the Vates panel, and `about` the About panel: the greeting, the line under it, the story, and the colophon.
+**The index** is the tall button down the right edge, which slides the view over to `/projects`. Its rows come from `lib/index-entries.ts`. A venture or About opens a full-screen panel in place and updates the address (`/#korvo`, `/#race-against-cancers`, `/#vates`, `/about`); every other row is an ordinary link. Escape or **Close** returns to the index, and Escape again closes it.
 
-**The About story** (`about.timeline`) is a run of chapters along a line that draws itself as the panel scrolls: each chapter's dot lights as the line reaches it, its words rise in, and its photos open and drift at different speeds. Put photos in `public/about/` and set each one's `src` (e.g. `"/about/surfing.jpg"`); any size works, since they're resized for each screen. `ratio` is the crop (width / height) and `size` (`"l"`, `"m"`, `"s"`) how large it sits; mixing sizes is what scatters them. A photo without a `src` shows a labelled frame, and the build warns until every frame is filled. With reduced motion, the story is still: the line is whole and every chapter in place.
+A venture's `label` is the note beside its name in the index (`rest`, swapping to `hover` on hover), `copy` is the panel's paragraphs, and `facts` the term/detail rows. The wordmarks and drawings in each panel are SVG in `components/stage/`; a new venture needs its own panel there.
 
-**Colour.** The ground and accent are a dark blue (#0B1D3A), `--blue` and its variants at the top of `app/(site)/site.css`; `--drift` lays open sea over it (lighter swells, rows of ripples and small flecks of sun), and `--paper` the essays' sheets. Each venture panel sets its own background there too.
+**The About story** (`about.timeline`) is a run of chapters along a line that draws itself as the panel scrolls. Put photos in `public/about/` and set each one's `src`; any size works, since they're resized for each screen. `ratio` is the crop (width / height) and `size` (`"l"`, `"m"`, `"s"`) how large it sits. The same story opens the autobiography until it has chapters.
 
-Without JavaScript the stage falls back to an ordinary page: the essays, the index, and each panel in turn.
+**Colour.** The ground is a forest green (#155D33), `--green` and its variants at the top of `app/(site)/site.css`. `--drift` lays water over it in the same green, `--sun` is the yellow of the rings and the play button, and `--paper` the sheets. Each venture panel sets its own background there too.
 
-Values still needing your input are marked `TODO:`. Search for `TODO:` to find them. Placeholder text in the config is wrapped in `placeholder("...")`; replace the whole call with a plain string.
-
-`npm run build` prints a warning listing every placeholder still in place: config values, empty optional settings, and content files containing a `TODO:` marker. It warns; it does not fail.
+Values still needing your input are marked `TODO:`. `npm run build` prints a warning listing each one; it does not fail.
 
 ## Newsletter
 
-The subscribe form is a plain HTML form that posts directly to your provider: no script, no iframe. It appears at the end of every essay, and nowhere until configured.
+The subscribe form is a plain HTML form that posts directly to your provider: no script, no iframe. It appears after each piece, on the homepage, in the footer, and on Contact, and nowhere until configured. Without it, the feeds and social links still work: `/feed.xml` carries everything new, and `/rss.xml` only the essays.
 
 Choose a provider that accepts a plain form post, then set two values in `lib/config.ts`:
 
@@ -150,11 +143,11 @@ Copy the exact action URL from your provider's "embed form" or "HTML form" code;
 
 ## Analytics
 
-Vercel Web Analytics is installed (`@vercel/analytics`). It is cookieless, so no cookie banner is needed. It collects nothing until you enable it: Vercel dashboard → the project → **Analytics** → **Enable**. It only runs on Vercel deployments, never in development.
+Vercel Web Analytics is installed (`@vercel/analytics`). It is cookieless, so no cookie banner is needed. Besides page views it counts a few clicks (`lib/signals.ts`): Trajectory opened, a chapter read to the end, play pressed on an episode, a related work opened, a follow link opened, and Korvo visited. Custom events need a Vercel plan that includes them; without one they are ignored. The studio is never counted. It collects nothing until you enable it: Vercel dashboard → the project → **Analytics** → **Enable**. It only runs on Vercel deployments, never in development.
 
 ## Deployment
 
-The site needs no Vercel configuration: no build settings or `vercel.json`, and no environment variables except the two the [in-site editor](#writing-from-the-site) uses.
+The site needs no Vercel configuration: no build settings or `vercel.json`, and no environment variables except the two [the studio](#the-studio) uses.
 
 ### First-time setup
 

@@ -22,7 +22,7 @@
   --sun-rgb: 255, 226, 138;
   /* The water: the same green, a little darker in the troughs and lighter along the ripples, with
      small flecks of sun on the crests. */
-  --drift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.0035' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.27  0 0 0 0 0.145  2.6 0 0 0 -1.05' result='p'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0022 0.022' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.5  0 0 0 0 0.3  1.7 0 0 0 -0.72' result='r'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022 0.15' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.74  26 0 0 0 -19.9' result='n'/%3E%3CfeComposite in='n' in2='r' operator='in'/%3E%3CfeColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 2.2 0' result='gl'/%3E%3CfeMerge%3E%3CfeMergeNode in='p'/%3E%3CfeMergeNode in='r'/%3E%3CfeMergeNode in='gl'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  --drift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.0035' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.27  0 0 0 0 0.145  2.6 0 0 0 -1.05' result='p'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0022 0.022' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.5  0 0 0 0 0.3  1.7 0 0 0 -0.72' result='r'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022 0.15' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.74  26 0 0 0 -20.5' result='n'/%3E%3CfeComposite in='n' in2='r' operator='in'/%3E%3CfeColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.9 0' result='gl'/%3E%3CfeMerge%3E%3CfeMergeNode in='p'/%3E%3CfeMergeNode in='r'/%3E%3CfeMergeNode in='gl'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
   /* A sheet of paper with a torn edge, used as a border image, so it costs the same however long
      the page is. Three tears, so neighbouring sheets never match. */
   --paper-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.05' numOctaves='4' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='11' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23p)'%3E%3Crect x='0' y='0' width='900' height='900' fill='none'/%3E%3Crect x='9' y='9' width='882' height='882' fill='%23fdfcf9'/%3E%3C/g%3E%3C/svg%3E");
@@ -2380,6 +2380,30 @@ html:has(.on-stage) .edit-button {
   display: none;
 }
 ::view-transition-new(root) {
+  animation: none;
+}
+/* Opening Trajectory from the cover, its stretch of water opens out to fill the screen; coming
+   back, it settles into its place again. On any other journey it just comes and goes. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .preview-sea,
+  .js .wall .wall-sea {
+    view-transition-name: sea;
+  }
+}
+::view-transition-group(sea) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
+}
+::view-transition-old(sea),
+::view-transition-new(sea) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 0.9s;
+}
+::view-transition-old(sea):only-child {
+  display: none;
+}
+::view-transition-new(sea):only-child {
   animation: none;
 }
 @keyframes menu-in {

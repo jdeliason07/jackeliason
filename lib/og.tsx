@@ -106,12 +106,15 @@ export async function workImage(kind: Kind, slug: string) {
     return render(
       <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", backgroundColor: "#06170D" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={still} alt="" width={1200} height={630} style={{ position: "absolute", inset: 0, objectFit: "cover" }} />
+        <img src={still} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }} />
         <div
           style={{
             display: "flex",
             position: "absolute",
-            inset: 0,
+            top: 0,
+            left: 0,
+            width: 1200,
+            height: 630,
             padding: "72px 84px",
             backgroundImage: "linear-gradient(90deg, rgba(4,16,9,0.9), rgba(4,16,9,0.55) 55%, rgba(4,16,9,0.15))",
           }}
@@ -131,7 +134,7 @@ export async function trajectoryImage() {
   const places = [
     { left: 820, top: 190, width: 330, height: 440 },
     { left: 560, top: -40, width: 400, height: 300 },
-    { left: 470, top: 340, width: 270, height: 360 },
+    { left: 524, top: 330, width: 250, height: 340 },
   ];
   const drawn = await Promise.all(photos.map(picture));
   return render(

@@ -7,7 +7,7 @@ import { GlyphOut } from "../Glyphs";
 import IdleSwitch from "../trajectory/IdleSwitch";
 
 /** Where the first thing is along the way when the page opens: on a phone, a tablet, and a wide screen. */
-const START = { narrow: 0.37, middle: 0.5, wide: 0.59 };
+const START = { narrow: 0.37, middle: 0.5, wide: 0.575 };
 const along = (start: number, n: number, of: number) => Number(((start - n / of + 1) % 1).toFixed(4));
 
 /**
