@@ -19,8 +19,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Daily Matrix, copied from its own repository by scripts/sync-matrix.mjs.
-    "public/matrix/**",
   ]),
 ]);
 

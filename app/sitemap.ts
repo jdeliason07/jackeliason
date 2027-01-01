@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/documentary`, lastModified: latest(getWorks("episode")) },
     ...(has.chapters || has.episodes ? [{ url: `${site.url}/timeline` }] : []),
     { url: `${site.url}/trajectory` },
-    { url: `${site.url}/matrix` },
+    { url: `${site.url}/plan` },
     { url: `${site.url}/essays`, lastModified: latest(getWorks("essay")) },
     ...(has.letters ? [{ url: `${site.url}/letters` }] : []),
     ...(has.experiments ? [{ url: `${site.url}/experiments` }] : []),

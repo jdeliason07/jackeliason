@@ -1,8 +1,8 @@
 // Pure rules for planning a month, quarter or year: which period, which words, and the priming script.
 // Weeks have their own rules in week.js.
 // The order follows the Sunday Planning worksheet from Casey Baugh's Case Studies podcast.
-// The spoken lines are written for this app. Also served to the browser as /plan-logic.js.
-import {addDays, isoDay} from './logic.js'
+// The spoken lines were written for this planner.
+import {addDays, isoDay} from './basics.js'
 
 export const HORIZONS = ['month', 'quarter', 'year']
 
@@ -34,13 +34,6 @@ export function planPeriod(horizon, day) {
   const next = Math.round((day - start) / DAY) / (Math.round((end - start) / DAY) + 1) >= 0.8
   if (next) [start, end] = bounds[horizon](addDays(end, 1))
   return {horizon, next, start: isoDay(start), end: isoDay(end), name: `${next ? 'Next' : 'This'} ${horizon}`, label: LABEL[horizon](start, end)}
-}
-
-// The plan to keep in view today: the shortest one that covers it, or the next to begin.
-export function currentPlan(plans, today) {
-  const live = plans.filter(p => p.end >= today)
-  const rank = p => (p.start <= today ? 0 : 10) + HORIZONS.indexOf(p.horizon)
-  return [...live].sort((a, b) => rank(a) - rank(b) || String(b.createdAt).localeCompare(String(a.createdAt)))[0] ?? null
 }
 
 export const LENGTHS = {

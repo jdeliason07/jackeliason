@@ -1,6 +1,6 @@
 // The ten-minute weekly plan: look back, choose three roles, picture one action for each, save.
 // It borrows its steps and most of its words from planning-cues.mjs, which stays the full session.
-// No DOM here. Also served to the browser as /short-plan.js.
+// No DOM here.
 import {closing, opening, rolePractice} from './planning-cues.mjs'
 
 const SETTLE = 'Sit down somewhere quiet. We’ll be done in about ten minutes.'
@@ -38,8 +38,8 @@ export function shortRoles(roles) {
   ]
 }
 
-// Read the plan back once and go. No rest, and nothing about longer goals.
-export function shortClosing({commitments, tasks}) {
-  const full = closing({commitments, tasks})
+// Read the plan back once and go. No rest.
+export function shortClosing({commitments}) {
+  const full = closing({commitments})
   return [byId(full, 'briefing'), {...byId(full, 'end'), before: [END]}]
 }

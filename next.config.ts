@@ -3,20 +3,18 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { warnAboutPlaceholders } from "./lib/placeholders";
 
 /**
- * Daily Matrix (public/matrix) is a page of its own, built by scripts/sync-matrix.mjs. Its policy
- * lets its code send requests only to this site. Google Fonts and pictures people add by address load too.
+ * The planning session (public/plan) is a page of its own. Its policy lets it load from and talk to
+ * this site only, so what people write there has nowhere else to go.
  */
-const matrixHeaders = [
+const planHeaders = [
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self'",
-      "connect-src 'self'",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https:",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
       "media-src 'self' blob:",
+      "object-src 'none'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -33,12 +31,16 @@ const nextConfig: NextConfig = {
     "/**": ["./content/**/*"],
   },
   async rewrites() {
-    return { beforeFiles: [{ source: "/matrix", destination: "/matrix/index.html" }], afterFiles: [], fallback: [] };
+    return { beforeFiles: [{ source: "/plan", destination: "/plan/index.html" }], afterFiles: [], fallback: [] };
+  },
+  async redirects() {
+    // Where the session first lived.
+    return [{ source: "/matrix/:path*", destination: "/plan", permanent: false }];
   },
   async headers() {
     return [
-      { source: "/matrix", headers: matrixHeaders },
-      { source: "/matrix/:path*", headers: matrixHeaders },
+      { source: "/plan", headers: planHeaders },
+      { source: "/plan/:path*", headers: planHeaders },
     ];
   },
   experimental: {

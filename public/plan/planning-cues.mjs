@@ -1,4 +1,4 @@
-// Pure data for Daily Matrix. No browser globals, timers, networking, storage or live data.
+// The script of the full weekly session. Pure data: no browser globals, timers, networking, storage or live data.
 // "before" is spoken in order BEFORE seconds starts. "during" uses elapsed time.
 // "waitFor" blocks advancement. "bell" is a soft cue before the spoken transition.
 const clean = value => typeof value === 'string' ? value.trim().replace(/\s+/gu, ' ') : ''
@@ -117,7 +117,7 @@ export function opening(previous = [], {reviewOpen = false} = {}) {
       'You have two minutes. Underline three to five roles. Number them in the order you want to consider them.'
     ], 120, {eyes: 'open', bell: true}),
     cue('roles-enter', 'Your underlined roles', [
-      'Enter just the roles you underlined, in order. You can use a role already in Matrix or add one.',
+      'Enter just the roles you underlined, in order.',
       'When you’re ready, put the screen aside. We’ll take one role at a time.'
     ], 0, {eyes: 'open', bell: true, waitFor: 'roles'})
   ]
@@ -152,7 +152,7 @@ export function rolePractice(roles) {
     ]),
     cue('confirm', 'Give each action a place this week', [
       'Look at the actions beside your roles. These get the first claim on your week.',
-      'Bring each one into Matrix. Pick when you’ll start. If the week already looks full, decide what can wait.',
+      'Pick when you’ll start. If the week already looks full, decide what can wait.',
       'Read the plan once. When it feels honest and doable, save it.'
     ], 0, {eyes: 'open', bell: true, waitFor: 'saved'})
   ]
@@ -160,20 +160,16 @@ export function rolePractice(roles) {
 
 // Supply active, deduplicated, human-readable strings in priority order.
 // "when" is an optional spoken start slot, e.g. "Tuesday morning".
-// Only invoke after an acknowledged save. No task details are sent anywhere here.
-export function closing({commitments, tasks = [], goals = []}) {
+// Only used once the week is saved.
+export function closing({commitments}) {
   checkRoles(commitments.map(c => c.role))
   if (commitments.some(c => !clean(c.action))) throw new RangeError('Every role needs an action.')
   const actions = commitments.map(c => clean(c.role) + '. ' +
     (clean(c.when) ? clean(c.when) + '. ' : '') + clean(c.action))
-  const next = lines(tasks).slice(0, 2)
-  const targets = lines(goals).slice(0, 2)
   return [
     cue('briefing', 'Your week', [
       'Your week is saved. Here’s what you’ve chosen to make time for.',
       ...actions,
-      ...(next.length ? ['A little heads-up for the week ahead.', ...next] : []),
-      ...(targets.length ? [targets.length === 1 ? 'One goal to keep in view.' : 'Two goals to keep in view.', ...targets] : []),
       'You’ve made some real choices about where your time will go. When the week gets crowded, come back to this list. Begin with one small step.'
     ], 0, {eyes: 'open'}),
     cue('rest', 'Five minutes to breathe', [

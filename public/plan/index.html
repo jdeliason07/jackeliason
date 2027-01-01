@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-color="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan your week · Jack Eliason</title>
+<meta name="description" content="A guided planning session anyone can use. Look back, picture what matters most, then choose a few things and decide when you’ll do them.">
+<link rel="canonical" href="https://jackeliason.com/plan">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jack Eliason">
+<meta property="og:title" content="Plan your week">
+<meta property="og:description" content="A guided planning session anyone can use. It takes ten minutes.">
+<meta property="og:url" content="https://jackeliason.com/plan">
+<meta property="og:image" content="https://jackeliason.com/plan/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@jack_d_eliason">
+<meta name="theme-color" content="#155d33">
+<!-- The rest of the site changes pages with view transitions. It is here because the browser can ask before the stylesheet has arrived. -->
+<style>@view-transition{navigation:auto}</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="preload" href="/plan/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/plan/planner.css">
+<link rel="stylesheet" href="/plan/page.css">
+</head>
+<body>
+<div id="app">
+  <header class="p-nav"><a href="/">Jack Eliason.</a><a href="/projects">Index</a></header>
+  <main>
+    <h1>Plan your week.</h1>
+    <p class="p-lede">A guided session you can do right here. Look back, picture what matters most, then choose a few things and decide when you’ll do them.</p>
+    <button type="button" id="start" class="p-start">Start planning</button>
+    <p class="p-about">A week takes ten minutes, or about 45 for the full session with a journal. You can also plan a month, a quarter, or a year. A voice guides you, so turn your sound on.</p>
+    <noscript><p class="p-about">The session needs JavaScript, which is turned off in this browser.</p></noscript>
+
+    <section id="saved" aria-labelledby="saved-title" hidden>
+      <h2 id="saved-title">Your plans</h2>
+      <div id="plans"></div>
+    </section>
+
+    <section class="p-keep" aria-labelledby="keep-title">
+      <h2 id="keep-title">Only you can see it</h2>
+      <p>What you write is saved in this browser and nowhere else. There’s no account, and it’s never sent to Jack or anyone else. Clearing your browser’s data erases it, and Safari can too if you’re away for a week, so save a copy of anything you want to keep.</p>
+      <div class="p-row">
+        <button type="button" class="p-small" id="copy-save" hidden>Save a copy</button>
+        <label class="p-small p-file">Open a copy<input type="file" id="copy-open" accept="application/json,.json"></label>
+        <button type="button" class="p-small" id="erase" hidden>Erase everything</button>
+      </div>
+      <p id="note" role="status"></p>
+    </section>
+  </main>
+  <footer>The month, quarter, and year sessions follow the order of Casey Baugh’s Sunday Planning worksheet.</footer>
+</div>
+<script type="module" src="/plan/page.js"></script>
+</body>
+</html>

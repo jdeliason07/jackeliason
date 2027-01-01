@@ -1,11 +1,11 @@
 // Sound for planning sessions: the energy track, a meditation bed, a soft bell, and a recorded narrator.
 export const BEDS = {
-  pads: {name: 'Warm pads', file: '/matrix/audio/meditation-pads.mp3'},
-  bowls: {name: 'Singing bowls', file: '/matrix/audio/meditation-bowls.mp3'},
-  tide: {name: 'Pads and a slow tide', file: '/matrix/audio/meditation-tide.mp3'},
+  pads: {name: 'Warm pads', file: '/plan/audio/meditation-pads.mp3'},
+  bowls: {name: 'Singing bowls', file: '/plan/audio/meditation-bowls.mp3'},
+  tide: {name: 'Pads and a slow tide', file: '/plan/audio/meditation-tide.mp3'},
 }
-const ENERGY = '/matrix/audio/energy.mp3'
-const VOICE = '/matrix/voice/'
+const ENERGY = '/plan/audio/energy.mp3'
+const VOICE = '/plan/voice/'
 const LEVEL = {energy: 0.8, focus: 1.15} // at full volume; both drop under speech
 const DUCKED = {energy: 0.3, focus: 0.42}
 

@@ -1,4 +1,4 @@
-// What the recorded narrator can say, beyond the script itself. Also served to the browser as /narration.js.
+// What the recorded narrator can say, beyond the script itself.
 // Your own words are never recorded or sent anywhere, so the narrator hands those over to the screen.
 import {opening, rolePractice, closing} from './planning-cues.mjs'
 import {shortClosing, shortOpening, shortRoles} from './short-plan.js'
@@ -34,13 +34,13 @@ export function narrated(cues, {previous = []} = {}) {
   })
 }
 
-// Every weekly line that must have a recording. A test compares this with public/voice/lines.json.
+// Every weekly line that must have a recording. A test compares this with voice/lines.json.
 export function weeklyLines() {
   const roles = ['One', 'Two', 'Three']
-  const plan = {commitments: roles.map(role => ({role, action: 'Own words'})), tasks: ['Own words']}
+  const plan = {commitments: roles.map(role => ({role, action: 'Own words'}))}
   const cues = [
     ...opening(), ...opening(['Own words']), ...opening([], {reviewOpen: true}), ...opening(['Own words'], {reviewOpen: true}), ...rolePractice(roles),
-    ...closing({...plan, goals: ['Own words']}), ...closing({...plan, goals: ['Own words', 'More own words']}),
+    ...closing(plan),
     ...shortOpening(), ...shortRoles(roles), ...shortClosing(plan),
   ]
   const lines = cues.flatMap(cue => [...cue.before, ...cue.during.map(d => d.text)])

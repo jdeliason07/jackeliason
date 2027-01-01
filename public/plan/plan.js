@@ -1,5 +1,6 @@
 // Planning: the opening words, then a choice of span. A week goes to weekly.js. A month, quarter or
 // year is primed and planned here. Nothing is saved until the last screen; answers wait in this tab.
+import {isoDay} from './basics.js'
 import {HORIZONS, LENGTHS, WORDS, planPeriod, primingLines, primingScript, scriptMinutes} from './plan-logic.js'
 import {sentences} from './session.js'
 import {createScene} from './scene.js'
@@ -7,9 +8,8 @@ import {createSound} from './sound.js'
 import {planningWeek, weekLabel} from './week.js'
 import {createWeekly} from './weekly.js'
 
-const DRAFT = 'daily-matrix-plan-draft'
+const DRAFT = 'plan:draft'
 const MUSIC = 0.8
-const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const clean = list => (list ?? []).map(s => s.trim()).filter(Boolean)
 const day = iso => {
   const [y, m, d] = iso.split('-').map(Number)
@@ -19,7 +19,7 @@ const longDay = iso => day(iso).toLocaleDateString('en-US', {weekday: 'long', mo
 
 /* ---------- the session ---------- */
 
-export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, reviewFacts, savePlan, saveWeek, showWeek, drawRecap, saveReview, cover = () => {}}) {
+export function createPlanner({h, today, getStore, areas, savePlan, saveWeek, saveReview, showWeek, showPlan}) {
   const app = document.getElementById('app')
   let root = null
   let scene
@@ -49,15 +49,15 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
     const previous = [...getStore().plans].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0]
     return {
       period: null, length: 'full', voice: true, music: true, identity: previous?.identity ?? [], people: previous?.people ?? [],
-      grateful: [], wins: [], lights: [], opportunities: [], actions: {}, skip: [], review: '',
+      grateful: [], wins: [], lights: [], opportunities: [], actions: {}, review: '',
     }
   }
 
-  const weekly = createWeekly({h, button, today, dayClock, getStore, saveWeek, drawRecap, saveReview, host: {
+  const weekly = createWeekly({h, button, today, getStore, saveWeek, saveReview, host: {
     root: () => root, stage: (...args) => stage(...args), scene: values => scene.set(values), close: () => close(), showWeek,
   }})
   // The meditation music chosen under Sound in weekly planning.
-  const bed = () => { try { return JSON.parse(localStorage.getItem('daily-matrix-sound'))?.bed } catch {} }
+  const bed = () => { try { return JSON.parse(localStorage.getItem('plan:sound'))?.bed } catch {} }
   function startMusic() {
     music.unlock()
     music.bed('focus')
@@ -69,7 +69,8 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
     view()
   }
 
-  function open(from = null, view = null) {
+  // `view` is a screen of the weekly session, `plan` a saved month, quarter or year to read.
+  function open(from = null, {view = null, plan = null} = {}) {
     if (root) return
     opener = from
     draft = load() ?? fresh()
@@ -79,12 +80,12 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
       button('round leave', '✕', leave, {'aria-label': 'Leave planning'}))
     document.body.append(root)
     app.inert = true
-    cover(true)
     scene = createScene(root.querySelector('.scene'))
     music = createSound({meditation: bed()})
     music.volume(MUSIC)
     document.addEventListener('keydown', onKey)
-    if (view) week(view)
+    if (plan) read(plan, close)
+    else if (view) week(view)
     else if (weekly.unfinished()) week(weekly.launch)
     else welcome()
   }
@@ -99,7 +100,6 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
     root.remove()
     root = null
     app.inert = false
-    cover(false)
     opener?.focus({preventScroll: true})
   }
 
@@ -234,19 +234,24 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
   function offers(list, target, values) {
     const left = list.filter(text => !clean(values).includes(text)).slice(0, 6)
     if (!left.length) return null
-    return h('div', {class: 'offers'}, h('p', {class: 'hint'}, 'From your board'),
+    return h('div', {class: 'offers'}, h('p', {class: 'hint'}, 'From your longer plans'),
       h('div', {class: 'tags'}, left.map(text => button('chip', text, event => {
         target.offer(text)
         event.currentTarget.remove()
       }))))
   }
 
+  // What a longer plan that is still running set out to do.
   function ownGoals() {
-    const store = getStore()
-    if (span() === 'year') return areas.flatMap(a => goalsOf(store, a.key).y1.map(g => g.text))
-    const quarter = store.quarterlyGoals.flatMap(s => s.goals.map(g => g.text))
-    if (span() === 'quarter') return quarter
-    return [...quarter, ...store.tasks.filter(t => !t.done && t.important !== false).map(t => t.title)] // a month
+    const now = isoDay(today())
+    return getStore().plans.filter(p => HORIZONS.indexOf(p.horizon) > HORIZONS.indexOf(span()) && p.start <= now && p.end >= now)
+      .flatMap(p => [...p.wins, ...p.opportunities])
+  }
+
+  // What the last plan of this kind set out to do, to jog an honest memory.
+  function reviewFacts() {
+    const last = getStore().plans.filter(p => p.horizon === span() && p.start < period().start).sort((a, b) => a.start.localeCompare(b.start)).at(-1)
+    return last ? [...last.wins, ...last.opportunities, ...last.actions.map(a => a.text)].map(text => `${last.label}: ${text}`) : []
   }
 
   // A year is planned by life area; shorter spans by role, or by area until there are roles.
@@ -290,7 +295,7 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
       }
     },
     () => ({
-      light: 0.94, wide: true, title: span() === 'year' ? 'Every part of your life' : 'Every role you carry',
+      light: 0.94, wide: true, title: lenses()[0].kind === 'area' ? 'Every part of your life' : 'Every role you carry',
       body: `What are the most important things you can do ${when()} in each one? Two or three is plenty.`,
       nodes: [h('div', {class: 'lenses'}, lenses().map(({kind, id, name}) => {
         const values = draft.actions[`${kind}:${id}`] ??= []
@@ -304,7 +309,7 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
         draft.review = box.value
         keep()
       })
-      const facts = reviewFacts(span())
+      const facts = reviewFacts()
       return {
         light: 0.95, title: 'Look back', body: `What did you actually do this past ${span()}?`,
         nodes: [facts.length > 0 && h('ul', {class: 'facts'}, facts.map(f => h('li', {}, f))), box],
@@ -537,13 +542,7 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
   }
 
   /* ---- the plan ---- */
-  function items() {
-    const list = clean(draft.opportunities).map(text => ({key: `top:${text}`, text, kind: '', id: '', name: 'Biggest opportunities'}))
-    for (const {kind, id, name} of lenses()) {
-      for (const text of clean(draft.actions[`${kind}:${id}`])) list.push({key: `${kind}:${id}:${text}`, text, kind, id, name})
-    }
-    return list
-  }
+  const actions = () => lenses().flatMap(({kind, id, name}) => clean(draft.actions[`${kind}:${id}`]).map(text => ({kind, id, name, text})))
 
   function body(plan) {
     const group = (title, list) => list.length > 0 && h('section', {}, h('h3', {}, title), h('ul', {}, list.map(text => h('li', {}, text))))
@@ -553,64 +552,51 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
     ]
   }
 
+  const part = (title, list) => list?.length > 0 && h('section', {}, h('h3', {}, title), h('ul', {}, list.map(text => h('li', {}, text))))
+  const parts = plan => {
+    const names = [...new Set(plan.actions.map(a => a.name))]
+    return h('div', {class: 'pairs'}, part('Biggest opportunities', plan.opportunities), names.map(name => part(name, plan.actions.filter(a => a.name === name).map(a => a.text))))
+  }
+
   function review() {
-    const list = items()
-    const plan = {wins: clean(draft.wins), identity: clean(draft.identity), lights: clean(draft.lights)}
-    const where = {year: `your ${period().label} goals`, quarter: 'your quarterly goals', month: 'your matrix'}[span()]
-    draft.due ??= {}
+    const {horizon, start, end, label} = period()
+    const plan = {
+      horizon, start, end, label, wins: clean(draft.wins), identity: clean(draft.identity), lights: clean(draft.lights),
+      grateful: clean(draft.grateful), people: clean(draft.people), opportunities: clean(draft.opportunities), actions: actions(), review: draft.review.trim(),
+    }
     const error = h('p', {class: 'err', role: 'alert'})
-    const save = button('btn white', 'Make it real', async () => {
-      save.disabled = true
+    const save = button('btn white', 'Make it real', () => {
       error.textContent = ''
       const now = new Date()
-      const chosen = list.filter(item => !draft.skip.includes(item.key)).map(item => ({...item, due: draft.due[item.key] ?? ''}))
-      const {horizon, start, end, label} = period()
-      const ok = await savePlan({
-        id: `plan-${now.getTime().toString(36)}`, horizon, start, end, label, ...plan,
-        grateful: clean(draft.grateful), people: clean(draft.people), opportunities: clean(draft.opportunities),
-        actions: list.filter(i => i.kind).map(({kind, id, name, text}) => ({kind, id, name, text})), review: draft.review.trim(), createdAt: now.toISOString(),
-      }, chosen)
-      if (ok) return finished(chosen.length, where)
-      save.disabled = false
-      error.textContent = 'Could not save. Your plan is still here. Save a copy in Settings, then try again.'
+      const made = {id: `plan-${now.getTime().toString(36)}`, ...plan, createdAt: now.toISOString()}
+      if (savePlan(made)) return finished(made)
+      error.textContent = 'This browser wouldn’t save it. Your plan is still here: make some room or leave private browsing, then try again.'
     })
     stage(1, h('div', {class: 'sheet wide'},
-      h('p', {class: 'eyebrow'}, period().label), h('h1', {}, 'Here is your plan.'), body(plan),
-      list.length > 0 && h('section', {class: 'going'}, h('h3', {}, `Going on ${where}`), h('ul', {}, list.map(item => {
-        const check = h('input', {type: 'checkbox', checked: !draft.skip.includes(item.key), 'aria-label': `Add ${item.text}`, onchange: () => {
-          draft.skip = check.checked ? draft.skip.filter(k => k !== item.key) : [...draft.skip, item.key]
-          keep()
-        }})
-        const date = span() === 'month' && h('input', {type: 'date', min: period().start, max: period().end, 'aria-label': `Date for ${item.text}`, onchange: () => {
-          draft.due[item.key] = date.value
-          keep()
-        }})
-        if (date) date.value = draft.due[item.key] ?? ''
-        return h('li', {}, check, h('span', {}, item.text, h('small', {}, item.name)), date)
-      }))),
+      h('p', {class: 'eyebrow'}, label), h('h1', {}, 'Here is your plan.'), body(plan), parts(plan),
       error, h('div', {class: 'row end'}, button('pill', 'Back', () => go(step - 1)), save)))
     save.focus({preventScroll: true})
     return null
   }
 
-  function finished(count, where) {
+  function finished(plan) {
     forget()
     draft = {...draft, period: null}
     music.swell()
     stage(1, h('div', {class: 'opening high'},
       h('p', {class: 'vast l1'}, 'Now create it.'),
-      h('p', {class: 'from l2'}, count ? `${count} ${count === 1 ? 'thing is' : 'things are'} on ${where}.` : 'Your plan is saved.'),
-      h('div', {class: 'row l3'}, button('btn white', 'Go to my board', close))))
+      h('p', {class: 'from l2'}, `Your plan for ${plan.label} is saved.`),
+      h('div', {class: 'row l3'}, button('btn white', 'View my plan', () => {
+        close()
+        showPlan(plan.id)
+      }))))
     root.classList.remove('writing') // full sun for this one
     root.querySelector('.btn').focus({preventScroll: true})
   }
 
   function read(plan, back) {
-    const actions = Object.entries(Object.groupBy?.(plan.actions ?? [], a => a.name) ?? {'What I will do': plan.actions ?? []})
-    const part = (title, list) => list?.length > 0 && h('section', {}, h('h3', {}, title), h('ul', {}, list.map(text => h('li', {}, text))))
     stage(0.8, h('div', {class: 'sheet wide'},
-      h('p', {class: 'eyebrow'}, plan.label), h('h1', {}, 'Your plan'), body({wins: plan.wins ?? [], identity: plan.identity ?? [], lights: plan.lights ?? []}),
-      h('div', {class: 'pairs'}, part('Biggest opportunities', plan.opportunities), actions.map(([name, list]) => part(name, list.map(a => a.text)))),
+      h('p', {class: 'eyebrow'}, plan.label), h('h1', {}, 'Your plan'), body(plan), parts(plan),
       plan.review && h('section', {}, h('h3', {}, 'Looking back'), h('p', {class: 'long-text'}, plan.review)),
       h('div', {class: 'row end'}, button('btn white', back === close ? 'Close' : 'Back', back))))
     root.querySelector('.btn').focus({preventScroll: true})
@@ -618,25 +604,12 @@ export function createPlanner({h, today, dayClock, getStore, areas, goalsOf, rev
 
   return {
     open: from => open(from),
-    active: () => !!root,
-    forget() {
-      forget()
-      weekly.forget()
-    },
-    editWeek: (key, from) => open(from, () => weekly.edit(key)),
-    // Last week's count on its own, to correct it or copy its line again.
-    lastWeek: from => open(from, () => weekly.lookBack()),
-    refresh: () => weekly.refresh(),
-    // The sign-in ran out. Step aside; the draft stays in this tab.
-    suspend: () => close(),
-    // After a refresh or a new sign-in, offer to carry on.
+    editWeek: (key, from) => open(from, {view: () => weekly.edit(key)}),
+    readPlan: (plan, from) => open(from, {plan}),
+    // After a refresh, offer to carry on.
     restore() {
       const waiting = weekly.waiting()
-      if (waiting) open(null, waiting.edit ? () => weekly.edit(waiting.edit) : weekly.launch)
-    },
-    openPlan(plan, from) {
-      open(from)
-      read(plan, close)
+      if (waiting) open(null, {view: waiting.edit ? () => weekly.edit(waiting.edit) : weekly.launch})
     },
   }
 }

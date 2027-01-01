@@ -112,17 +112,13 @@ EDITOR_PASSWORD=test GITHUB_TOKEN=test GITHUB_API_URL=http://localhost:4600 npm 
 
 With reduced motion, without JavaScript, or when the browser asks to save data, it's a still page of the same photos and lines.
 
-## Daily Matrix
+## The planning session
 
-`/matrix` is a planning board and guided planning session anyone can use. It's the code of [my-daily-matrix](https://github.com/jdeliason07/my-daily-matrix), built into `public/matrix` with no server behind it: each visitor's board lives in their own browser, dates follow their own time zone, and nothing people write is sent anywhere. The page's security policy limits it to this site, Google Fonts for its typeface, and any picture someone adds by its web address. `/matrix#plan` opens the planner.
+`/plan` is a guided planning session anyone can use, for a week, month, quarter, or year. It's plain HTML, CSS, and JavaScript in `public/plan`, with no server behind it: each visitor's plans live in their own browser, and the page's security policy only lets it talk to this site. Nothing of Jack's is in it.
 
-Don't edit `public/matrix` by hand. To bring in a new version of the board, check out that repository beside this one and run:
-
-```bash
-node scripts/sync-matrix.mjs ../my-daily-matrix
-```
-
-It stops with a message if something it needs to change has moved. What the public version adds is in `scripts/matrix`: the stand-in for the server (`board.js`), the first screen, and the copy, restore, and erase buttons in Settings. Its energy track was composed for this page by `scripts/matrix/energy.py`; the board's own isn't used, because where it came from isn't recorded.
+- `page.js` is the page and what it saves. `plan.js` and `weekly.js` are the session's screens.
+- The words and timings are in `planning-cues.mjs`, `short-plan.js`, and `plan-logic.js`. Every spoken line is a recording in `voice/`, listed in `voice/lines.json`. If you change a line, it needs a new recording; `npm test` says which are missing.
+- `scripts/plan-energy.py` composed the energy track.
 
 ## Identity, ventures, and links
 

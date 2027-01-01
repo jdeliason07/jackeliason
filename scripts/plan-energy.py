@@ -1,6 +1,6 @@
-"""Composes public/matrix/audio/energy.mp3: 30 seconds to move to, written for this page.
+"""Composes public/plan/audio/energy.mp3: 30 seconds to move to, written for this page.
 
-    python3 scripts/matrix/energy.py public/matrix/audio/energy.mp3
+    python3 scripts/plan-energy.py public/plan/audio/energy.mp3
 
 Sixteen bars at 128 beats a minute, which is 30 seconds exactly. Needs numpy and ffmpeg.
 """
