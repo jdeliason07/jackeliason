@@ -4,7 +4,7 @@ import { warnAboutPlaceholders } from "./lib/placeholders";
 
 /**
  * Daily Matrix (public/matrix) is a page of its own, built by scripts/sync-matrix.mjs. Its policy
- * lets it talk to nobody but this site, so what people write there can't leave their browser.
+ * lets its code send requests only to this site. Google Fonts and pictures people add by address load too.
  */
 const matrixHeaders = [
   {

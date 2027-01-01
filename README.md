@@ -114,7 +114,7 @@ With reduced motion, without JavaScript, or when the browser asks to save data, 
 
 ## Daily Matrix
 
-`/matrix` is a planning board and guided planning session anyone can use. It's the code of [my-daily-matrix](https://github.com/jdeliason07/my-daily-matrix), built into `public/matrix` with no server behind it: each visitor's board lives in their own browser, dates follow their own time zone, and the page's security policy stops it talking to anyone but this site. `/matrix#plan` opens the planner.
+`/matrix` is a planning board and guided planning session anyone can use. It's the code of [my-daily-matrix](https://github.com/jdeliason07/my-daily-matrix), built into `public/matrix` with no server behind it: each visitor's board lives in their own browser, dates follow their own time zone, and nothing people write is sent anywhere. The page's security policy limits it to this site, Google Fonts for its typeface, and any picture someone adds by its web address. `/matrix#plan` opens the planner.
 
 Don't edit `public/matrix` by hand. To bring in a new version of the board, check out that repository beside this one and run:
 

@@ -1072,8 +1072,8 @@ body:has(#gate:not([hidden])) #sky{opacity:.22}
 .fine{font-size:14px;line-height:1.5;opacity:.85}
 .fine a{color:inherit}
 #your-board .fine{margin:0 0 10px}
-/* The rest of the site changes pages with view transitions, so this page takes part. */
-@view-transition{navigation:auto}
+/* The rest of the site changes pages with view transitions, and this page takes part. It says so in head.html,
+   because the browser can ask before this file has arrived. */
 ::view-transition-old(root){display:none}
 ::view-transition-new(root){animation:none}
 ::view-transition-old(sea){display:none}
