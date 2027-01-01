@@ -41,16 +41,18 @@
 
     <section class="p-keep" aria-labelledby="keep-title">
       <h2 id="keep-title">Only you can see it</h2>
-      <p>What you write is saved in this browser and nowhere else. There’s no account, and it’s never sent to Jack or anyone else. Clearing your browser’s data erases it, and Safari can too if you’re away for a week, so save a copy of anything you want to keep.</p>
-      <div class="p-row">
-        <button type="button" class="p-small" id="copy-save" hidden>Save a copy</button>
-        <label class="p-small p-file">Open a copy<input type="file" id="copy-open" accept="application/json,.json"></label>
-        <button type="button" class="p-small" id="erase" hidden>Erase everything</button>
+      <p>What you write is saved in this browser and nowhere else. There’s no account, and it’s never sent to Jack or anyone else. Clearing your browser’s data erases it, and Safari can too if you’re away for a week, so back up anything you want to keep.</p>
+      <div class="p-row" id="keep-row" hidden>
+        <button type="button" class="p-small" id="backup">Back up my plans</button>
+        <button type="button" class="p-small" id="erase">Erase everything</button>
       </div>
-      <p id="note" role="status"></p>
     </section>
   </main>
-  <footer>The month, quarter, and year sessions follow the order of Casey Baugh’s Sunday Planning worksheet.</footer>
+  <footer>
+    <p>The month, quarter, and year sessions follow the order of Casey Baugh’s Sunday Planning worksheet.</p>
+    <label class="p-restore">Restore a backup<input type="file" id="restore" accept="application/json,.json"></label>
+    <p id="note" role="status"></p>
+  </footer>
 </div>
 <script type="module" src="/plan/page.js"></script>
 </body>

@@ -163,39 +163,39 @@ function draw() {
     past.length > 0 && h('details', {open}, h('summary', {}, `Earlier plans (${past.length})`), h('div', {class: 'p-cards'}, past.map(({card}) => card()))),
   ].filter(Boolean))
   $('saved').hidden = !all.length
-  $('copy-save').hidden = $('erase').hidden = !all.length
+  $('keep-row').hidden = !all.length
 }
 
-/* ---------- copies ---------- */
+/* ---------- backups ---------- */
 
-$('copy-save').addEventListener('click', () => {
+$('backup').addEventListener('click', () => {
   const link = h('a', {
     href: URL.createObjectURL(new Blob([JSON.stringify({about: ABOUT, version: 1, store: load()}, null, 2)], {type: 'application/json'})),
-    download: `plans-${isoDay(today())}.json`,
+    download: `plans-backup-${isoDay(today())}.json`,
   })
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 })
 
-$('copy-open').addEventListener('change', async event => {
+$('restore').addEventListener('change', async event => {
   const [file] = event.target.files
   event.target.value = ''
   if (!file) return
   const say = words => { $('note').textContent = words }
   let store
   try {
-    const copy = JSON.parse(await file.text())
-    if (copy.about !== ABOUT) throw new Error()
-    store = tidy(copy.store)
+    const backup = JSON.parse(await file.text())
+    if (backup.about !== ABOUT) throw new Error()
+    store = tidy(backup.store)
   } catch {
-    return say('That isn’t a copy saved from this page, so nothing was changed.')
+    return say('That isn’t a backup from this page, so nothing was changed.')
   }
-  if (!$('saved').hidden && !confirm('Replace the plans in this browser with the copy? What’s here now is erased.')) return
+  if (!$('saved').hidden && !confirm('Replace the plans in this browser with the backup? What’s here now is erased.')) return
   say(change(now => Object.assign(now, store)) ? 'Your plans are back.' : 'This browser wouldn’t save them. Make some room or leave private browsing, then try again.')
 })
 
 $('erase').addEventListener('click', () => {
-  if (!confirm('Erase every plan from this browser? Without a saved copy, they can’t be brought back.')) return
+  if (!confirm('Erase every plan from this browser? Without a backup, they can’t be brought back.')) return
   for (const key of [KEY, EARLIER_KEY]) localStorage.removeItem(key)
   for (const key of Object.keys(sessionStorage)) if (key.startsWith('plan:')) sessionStorage.removeItem(key)
   draw()

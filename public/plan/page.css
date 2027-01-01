@@ -27,13 +27,14 @@ body{background:#155d33 var(--water) 0 0/1400px 1400px;color:#fff;color-scheme:d
 .p-small{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1.5px solid currentColor;border-radius:999px;background:none;color:inherit;font-size:1rem;font-weight:500;cursor:pointer}
 .p-small:hover{background:#fff;color:#0f3a22}
 .p-card .p-small:hover{background:#0f3a22;color:#fff}
-.p-file{position:relative;overflow:hidden}
-.p-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.p-file:focus-within{outline:3px solid #ffe28a;outline-offset:3px}
+.p-restore{position:relative;display:inline-flex;align-items:center;min-height:44px;margin-top:.5rem;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.p-restore:hover{color:#ffe28a}
+.p-restore input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.p-restore:focus-within{outline:3px solid #ffe28a;outline-offset:3px}
 #plans details{margin-top:1rem}
 #plans summary{display:flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.25em}
 .p-keep p{max-width:36rem}
 .p-keep .p-row{margin-top:1.1rem}
-#note{margin-top:1rem;font-weight:600}
+#note{font-weight:600}
 #app footer{margin-top:4rem;font-size:.95rem}
 @media(prefers-reduced-motion:reduce){.p-start{transition:none}}
