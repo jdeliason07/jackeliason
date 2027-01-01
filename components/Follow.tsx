@@ -15,7 +15,8 @@ export default function Follow({ contact = true, formId }: { contact?: boolean; 
           </li>
         ))}
         <li>
-          <a href="/feed.xml" data-signal="Follow link opened" data-signal-to="RSS">
+          {/* The feed itself is code, for apps. This is where a person finds out what to do with it. */}
+          <a href="/contact#follow">
             RSS
           </a>
         </li>

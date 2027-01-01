@@ -1,3 +1,4 @@
+import CopyAddress from "@/components/CopyAddress";
 import { OutAction } from "@/components/Glyphs";
 import PageShell from "@/components/PageShell";
 import SubscribeForm from "@/components/SubscribeForm";
@@ -40,18 +41,11 @@ export default function ContactPage() {
         <section id="follow" aria-labelledby="follow-heading">
           <h2 id="follow-heading">Follow</h2>
           <SubscribeForm id="subscribe-contact" />
-          <ul className="contact-links">
-            <li data-signal="Follow link opened" data-signal-to="RSS">
-              <a className="action" href="/feed.xml">
-                <span>RSS: everything new</span>
-              </a>
-            </li>
-            <li data-signal="Follow link opened" data-signal-to="RSS essays">
-              <a className="action" href="/rss.xml">
-                <span>RSS: essays only</span>
-              </a>
-            </li>
-          </ul>
+          <p className="follow-how">
+            With a reader app, such as Feedly or NetNewsWire, new pieces come to you: no account here, and no email. Copy an address and paste it into the app. This is called RSS.
+          </p>
+          <CopyAddress label="Everything new" url={`${site.url}/feed.xml`} />
+          <CopyAddress label="Essays only" url={`${site.url}/rss.xml`} />
         </section>
       </div>
     </PageShell>

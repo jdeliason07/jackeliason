@@ -1013,6 +1013,33 @@ html:has(.is-film) {
     column-gap: 2rem;
   }
 }
+.follow-how {
+  max-width: 36rem;
+  margin: 0 0 1rem;
+}
+.copy-address {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+.copy-address label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.copy-address input {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font: 400 0.8rem var(--mono);
+  text-overflow: ellipsis;
+}
 .follow-links {
   display: flex;
   flex-wrap: wrap;
