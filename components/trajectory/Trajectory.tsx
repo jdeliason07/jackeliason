@@ -12,7 +12,7 @@ const SEEN = "jackeliason:trajectory-intro";
  * readers, for reduced motion, for anyone saving data, and without JavaScript.
  */
 export default function Trajectory({ photos, lines, intro }: { photos: WallPhoto[]; lines: WallLine[]; intro: string[] }) {
-  const sea = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const wall = useRef<ReturnType<typeof startWall> | null>(null);
   const note = useRef<HTMLDialogElement>(null);
   const [moving, setMoving] = useState(false);
@@ -23,7 +23,7 @@ export default function Trajectory({ photos, lines, intro }: { photos: WallPhoto
   const run = useCallback(() => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("save-data");
     wall.current?.stop();
-    wall.current = !still && sea.current ? startWall(sea.current, photos, lines) : null;
+    wall.current = !still && field.current ? startWall(field.current, photos, lines) : null;
     setPaused(false);
     setMoving(Boolean(wall.current));
     setSaving(document.documentElement.classList.contains("save-data"));
@@ -105,7 +105,7 @@ export default function Trajectory({ photos, lines, intro }: { photos: WallPhoto
 
   return (
     <>
-      <div className={moving ? "wall-sea is-moving" : "wall-sea"} ref={sea} aria-hidden="true" />
+      <div className={moving ? "wall-field is-moving" : "wall-field"} ref={field} aria-hidden="true" />
       <div className="wall-controls needs-js">
         {moving && (
           <>

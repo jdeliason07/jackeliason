@@ -8,7 +8,7 @@ type Back = { href: string; name: string };
 
 /**
  * Every page but the homepage and the wall: the name, a way back, and the index along the top;
- * the name, the links, and the year along the bottom. The ground is the site's green water;
+ * the name, the links, and the year along the bottom. The ground is the site's deep green;
  * `film` dims it for the documentary. Links are plain anchors, so each page is a full page load
  * and the homepage stage always starts fresh.
  */

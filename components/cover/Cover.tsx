@@ -4,12 +4,12 @@ import { getWorks, type Work } from "@/lib/content";
 import { coverSample } from "@/lib/wall-photos";
 import { hrefOf, refOf } from "@/lib/works/kinds";
 import Resume from "../works/Resume";
+import Hop from "./Hop";
 import Preview from "./Preview";
-import Water from "./Water";
 
 const listed = (works: Work[]) => works.map((work) => ({ ref: refOf(work), title: work.title, href: hrefOf(work) }));
 
-/** Each letter floats by itself (water.ts). Screen readers get the whole sentence. */
+/** Each letter moves by itself (hop.ts). Screen readers get the whole sentence. */
 function Floating({ line, from }: { line: string; from: number }) {
   let i = from;
   return line.split(" ").map((word, w) => (
@@ -27,8 +27,7 @@ function Floating({ line, from }: { line: string; from: number }) {
 }
 
 /**
- * The opening screen: whose site this is, the two ways to follow along, and Trajectory drifting by
- * on the open water.
+ * The opening screen: whose site this is, the two ways to follow along, and Trajectory drifting by.
  */
 export default function Cover() {
   const chapters = getWorks("chapter");
@@ -37,7 +36,7 @@ export default function Cover() {
   const starts = statement.map((_, n) => statement.slice(0, n).join("").length);
   return (
     <section className="cover" id="cover" aria-labelledby="statement">
-      <Water />
+      <Hop />
       <div className="cover-words">
         <p className="cover-name">{site.name}</p>
         <h1 className="statement" id="statement" aria-label={statement.join(" ")}>

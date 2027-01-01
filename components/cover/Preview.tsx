@@ -23,7 +23,7 @@ export default function Preview({ items, caption }: { items: Adrift[]; caption: 
   return (
     <div className="preview" data-paused={paused || undefined}>
       <a className="preview-link" href="/trajectory" data-signal="Trajectory opened" data-signal-to="Cover">
-        <span className="preview-sea" aria-hidden="true">
+        <span className="preview-field" aria-hidden="true">
           {items.map((item, i) => (
             <span
               key={i}

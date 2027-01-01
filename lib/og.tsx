@@ -18,7 +18,7 @@ export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 export const ogAlt = site.name;
 
-const GREEN = "#155D33";
+const GREEN = "#0A311D";
 const INK = "#0F3A22";
 const PAPER = "#FDFCF9";
 

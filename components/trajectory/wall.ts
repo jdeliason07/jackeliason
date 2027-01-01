@@ -1,6 +1,6 @@
 /**
- * The wall, at /trajectory and behind the homepage's screensaver: photos and lines drifting over open water, entering low on the left
- * and leaving higher on the right. Every few seconds one comes forward, then settles back.
+ * The wall, at /trajectory and behind the homepage's screensaver: photos and lines drifting
+ * past, entering low on the left and leaving higher on the right. Every few seconds one comes forward, then settles back.
  *
  * Nothing here runs per frame. Each thing gets one long animation that the browser moves by
  * itself, and twice a second the wall adds what comes next and takes away what has left.
@@ -13,8 +13,8 @@ export type WallLine = { text: string; italic?: boolean };
 const RISE = 0.32; // how much higher things leave than they entered
 const CROSSING = 26; // seconds to cross the screen
 const SIZE = 0.4; // a photo's height, at most
-const ROWS = 1.2; // distance between rows, as a share of SIZE: over 1 leaves water between them
-const GAP = 0.06; // water between neighbours in a row, on average, before making room for other rows
+const ROWS = 1.2; // distance between rows, as a share of SIZE: over 1 leaves space between them
+const GAP = 0.06; // space between neighbours in a row, on average, before making room for other rows
 const LINE_EVERY = 3; // every 3rd thing in a row is a line (4th on an upright screen)
 const FORWARD_EVERY = 9; // seconds between moments when one comes forward
 const RISE_TIME = 1.7; // seconds to come forward, and to go back
@@ -50,8 +50,8 @@ function shuffled<T>(list: readonly T[]): T[] {
   return out;
 }
 
-/** Starts the wall inside `sea`. Returns pause/play and a way to stop. */
-export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine[]) {
+/** Starts the wall inside `field`. Returns pause/play and a way to stop. */
+export function startWall(field: HTMLElement, photos: WallPhoto[], lines: WallLine[]) {
   const veil = document.createElement("div");
   veil.className = "wall-veil";
 
@@ -121,7 +121,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
     p.style.maxWidth = `${Math.min(H * 0.6, W * 0.7)}px`;
     // Measured off to the side, then shrunk to the words themselves.
     p.style.visibility = "hidden";
-    sea.append(p);
+    field.append(p);
     const words = document.createRange();
     words.selectNodeContents(p);
     const w = Math.ceil(words.getBoundingClientRect().width) + 2;
@@ -135,7 +135,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
   /** Whether something placed here would touch anything in another row on its way across the screen. */
   function touches(row: Row, x: number, dy: number, w: number, h: number) {
     const others = rows.filter((other) => other !== row).flatMap((other) => other.items);
-    const water = Math.min(W, H) * 0.03;
+    const space = Math.min(W, H) * 0.03;
     const reach = 1.06 / 2; // things are largest at the right edge
     return others.some((other) => {
       const start = xOf(other);
@@ -143,8 +143,8 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
         const mine = x + row.speed * t;
         const theirs = start + other.row.speed * t;
         if (mine - w / 2 > W || theirs - other.w / 2 > W) return false;
-        if (Math.abs(mine - theirs) > (w + other.w) * reach + water) continue;
-        if (Math.abs(row.y - slope * mine + dy - yAt(other, theirs)) < (h + other.h) * reach + water) return true;
+        if (Math.abs(mine - theirs) > (w + other.w) * reach + space) continue;
+        if (Math.abs(row.y - slope * mine + dy - yAt(other, theirs)) < (h + other.h) * reach + space) return true;
       }
       return false;
     });
@@ -172,7 +172,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
     lift.className = "wall-lift";
     lift.append(content);
     el.append(lift);
-    sea.append(el);
+    field.append(el);
 
     const place = (x: number) =>
       `translate3d(${(x - made.w / 2).toFixed(2)}px, ${(row.y - slope * x + dy - made.h / 2).toFixed(2)}px, 0) scale(${scaleAt(x).toFixed(4)})`;
@@ -192,8 +192,8 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
 
   function build() {
     clear();
-    W = sea.clientWidth;
-    H = sea.clientHeight;
+    W = field.clientWidth;
+    H = field.clientHeight;
     slope = (RISE * H) / W;
     rowH = H * SIZE * (W < H ? 0.66 : 1);
     lineEvery = LINE_EVERY + (W < H ? 1 : 0);
@@ -215,13 +215,13 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
       add(row, W + between(-0.35, 0.15) * H);
       fill(row);
     }
-    sea.append(veil);
+    field.append(veil);
     quietSince = performance.now();
   }
 
   function clear() {
-    for (const animation of sea.getAnimations({ subtree: true })) animation.cancel();
-    sea.replaceChildren();
+    for (const animation of field.getAnimations({ subtree: true })) animation.cancel();
+    field.replaceChildren();
     rows = [];
     forward = null;
   }
@@ -295,7 +295,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
   const lifetime = new AbortController();
   const { signal } = lifetime;
   // Tap a photo or a line to bring it forward.
-  sea.addEventListener(
+  field.addEventListener(
     "click",
     (event) => {
       const el = (event.target as Element).closest?.(".wall-item");
@@ -306,7 +306,7 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
   );
   // Out of sight, it stops where it is, and goes on from there.
   const move = (on: boolean) => {
-    for (const animation of sea.getAnimations({ subtree: true })) {
+    for (const animation of field.getAnimations({ subtree: true })) {
       if (on && animation.playState === "paused") animation.play();
       else if (!on && animation.playState === "running") animation.pause();
     }
@@ -322,13 +322,13 @@ export function startWall(sea: HTMLElement, photos: WallPhoto[], lines: WallLine
   // A phone's address bar coming and going isn't a new screen.
   let resized = 0;
   const sized = new ResizeObserver(() => {
-    if (sea.clientWidth === W && Math.abs(sea.clientHeight - H) < 120) return;
+    if (field.clientWidth === W && Math.abs(field.clientHeight - H) < 120) return;
     clearTimeout(resized);
     resized = window.setTimeout(build, 200);
   });
 
   build();
-  sized.observe(sea);
+  sized.observe(field);
   const timer = setInterval(tick, 500);
 
   return {

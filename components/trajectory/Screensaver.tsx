@@ -16,10 +16,10 @@ export default function Screensaver({ photos, lines }: { photos: WallPhoto[]; li
 
   useEffect(() => {
     const rest = layer.current;
-    const sea = rest?.querySelector<HTMLElement>(".wall-sea");
+    const field = rest?.querySelector<HTMLElement>(".wall-field");
     const stage = document.querySelector<HTMLElement>(".on-stage");
     const cover = document.querySelector<HTMLElement>(".cover");
-    if (!rest || !sea || !stage || !cover) return;
+    if (!rest || !field || !stage || !cover) return;
     const root = document.documentElement;
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const lifetime = new AbortController();
@@ -66,7 +66,7 @@ export default function Screensaver({ photos, lines }: { photos: WallPhoto[]; li
         moved = deliberateMove();
         state = "resting";
         rest.hidden = false;
-        wall = startWall(sea, photos, lines);
+        wall = startWall(field, photos, lines);
         void rest.offsetWidth; // so the fade has somewhere to start from
         root.classList.add("is-resting");
         stage.inert = true;
@@ -136,7 +136,7 @@ export default function Screensaver({ photos, lines }: { photos: WallPhoto[]; li
 
   return (
     <div className="rest" ref={layer} hidden aria-hidden="true">
-      <div className="wall-sea is-moving" />
+      <div className="wall-field is-moving" />
     </div>
   );
 }

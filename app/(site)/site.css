@@ -1,7 +1,7 @@
 /*
  * The site's stylesheet, with cover.css and works.css after it. Three parts:
  *   1. Pages: the ground, the nav and footer, shared type, and the studio.
- *   2. The wall: Trajectory, photos and lines drifting over the water.
+ *   2. The wall: Trajectory, photos and lines drifting past.
  *   3. The stage: the homepage around its cover, the index, and the panels.
  * The stage's base rules read as a plain page; everything under .js turns the index into a page
  * beside it and the panels into full-screen sheets (components/stage/controller.ts runs them).
@@ -9,20 +9,19 @@
 
 :root {
   color-scheme: light;
-  /* Forest green: the ground everything sits on. Deep for the column and About, bright for links on
-     paper, ink for text on paper, film for the documentary. White on --green reads at 7.9:1. */
-  --green: #155d33;
+  /* A deep forest green: the ground everything sits on. Deep for the column and About, bright for
+     links on paper, ink for text on paper, film for the documentary. White on --green reads at 14:1. */
+  --green: #0a311d;
   --green-bright: #1a6b3c;
-  --green-deep: #0e4526;
+  --green-deep: #062013;
   --green-ink: #0f3a22;
-  --green-rgb: 21, 93, 51;
+  --green-rgb: 10, 49, 29;
   --film: #07190f;
-  /* Sun on the water: the rings, the play button, and whatever is switched on. */
+  /* Warm light: the underlines, the play button, and whatever is switched on. */
   --sun: #ffe28a;
   --sun-rgb: 255, 226, 138;
-  /* The water: the same green, a little darker in the troughs and lighter along the ripples, with
-     small flecks of sun on the crests. */
-  --drift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.0035' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.27  0 0 0 0 0.145  2.6 0 0 0 -1.05' result='p'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0022 0.022' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.5  0 0 0 0 0.3  1.7 0 0 0 -0.72' result='r'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022 0.15' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.74  26 0 0 0 -20.5' result='n'/%3E%3CfeComposite in='n' in2='r' operator='in'/%3E%3CfeColorMatrix values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1.9 0' result='gl'/%3E%3CfeMerge%3E%3CfeMergeNode in='p'/%3E%3CfeMergeNode in='r'/%3E%3CfeMergeNode in='gl'/%3E%3C/feMerge%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  /* A fine, even grain over the green, like the cloth on a book, so it isn't a flat screen colour. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.72  0 0 0 0 0.48  0.24 0 0 0 -0.105'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   /* A sheet of paper with a torn edge, used as a border image, so it costs the same however long
      the page is. Three tears, so neighbouring sheets never match. */
   --paper-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.05' numOctaves='4' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='11' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cg filter='url(%23p)'%3E%3Crect x='0' y='0' width='900' height='900' fill='none'/%3E%3Crect x='9' y='9' width='882' height='882' fill='%23fdfcf9'/%3E%3C/g%3E%3C/svg%3E");
@@ -57,7 +56,7 @@
   box-sizing: border-box;
 }
 html {
-  background: var(--green) var(--drift) 0 0 / 1400px 1400px;
+  background: var(--green) var(--grain) 0 0 / 240px 240px;
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -605,7 +604,7 @@ form > .file {
   padding: 0 0 3rem;
   border: 0;
   overflow-y: auto;
-  background: var(--green) var(--drift) 0 0 / 1400px 1400px;
+  background: var(--green) var(--grain) 0 0 / 240px 240px;
   color: var(--white);
 }
 .studio-preview:not([open]) {
@@ -754,7 +753,7 @@ form > .file {
 
 /* ---------- The wall ---------- */
 
-/* Photos and lines drifting over the water (components/trajectory/wall.ts): /trajectory, and the
+/* Photos and lines drifting past (components/trajectory/wall.ts): /trajectory, and the
    homepage's screensaver. "save-data" keeps it still until someone asks for it. */
 .wall {
   min-height: 100vh;
@@ -805,7 +804,7 @@ form > .file {
     columns: 4;
   }
 }
-.wall .wall-sea {
+.wall .wall-field {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -819,7 +818,7 @@ form > .file {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .js:not(.save-data) .wall .wall-sea {
+  .js:not(.save-data) .wall .wall-field {
     display: block;
     position: fixed;
     inset: 0;
@@ -829,7 +828,7 @@ form > .file {
     user-select: none;
     -webkit-user-select: none;
   }
-  .js:not(.save-data) .wall .wall-sea.is-moving {
+  .js:not(.save-data) .wall .wall-field.is-moving {
     opacity: 1;
   }
   .js:not(.save-data) :is(.wall-bar, .wall-title, .wall-controls) {
@@ -946,7 +945,7 @@ html:not(.js) .needs-js {
     bottom: 7.5rem;
   }
 }
-/* Full screen: only the water, until someone stirs. */
+/* Full screen: only the photos and lines, until someone stirs. */
 .is-immersed .wall :is(.wall-bar, .wall-title, .wall-controls),
 .is-immersed .wall::before,
 .is-immersed .wall::after {
@@ -972,7 +971,7 @@ html:not(.js) .needs-js {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: var(--green) var(--drift) 0 0 / 1400px 1400px;
+  background: var(--green) var(--grain) 0 0 / 240px 240px;
   color: var(--white);
   opacity: 0;
   touch-action: none;
@@ -986,7 +985,7 @@ html:not(.js) .needs-js {
   cursor: none;
   transition-duration: 2.4s;
 }
-.rest .wall-sea {
+.rest .wall-field {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -1069,7 +1068,7 @@ html:not(.js) .needs-js {
   background: var(--green-ink);
   box-shadow: 0 1.4vh 4vh rgba(0, 0, 0, 0.38);
 }
-.wall-sea p {
+.wall-field p {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
@@ -1078,7 +1077,7 @@ html:not(.js) .needs-js {
   text-wrap: balance;
   text-shadow: 0 0.4vh 3vh rgba(4, 20, 11, 0.6);
 }
-.wall-sea > p {
+.wall-field > p {
   position: absolute;
   width: max-content;
 }
@@ -1266,7 +1265,7 @@ html:has(.on-stage)::-webkit-scrollbar {
   flex-direction: column;
   gap: 1.5rem;
   padding: 3rem var(--edge) 2rem;
-  background: var(--green) var(--drift) -560px -380px / 1400px 1400px;
+  background: var(--green) var(--grain) 0 0 / 240px 240px;
 }
 .directory-heading {
   margin: 0;
@@ -2432,28 +2431,28 @@ html:has(.on-stage) .edit-button {
 ::view-transition-new(root) {
   animation: none;
 }
-/* Opening Trajectory from the cover, its stretch of water opens out to fill the screen; coming
+/* Opening Trajectory from the cover, its strip opens out to fill the screen; coming
    back, it settles into its place again. On any other journey it just comes and goes. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .preview-sea,
-  .js .wall .wall-sea {
-    view-transition-name: sea;
+  .js .preview-field,
+  .js .wall .wall-field {
+    view-transition-name: field;
   }
 }
-::view-transition-group(sea) {
+::view-transition-group(field) {
   animation-duration: 0.9s;
   animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
 }
-::view-transition-old(sea),
-::view-transition-new(sea) {
+::view-transition-old(field),
+::view-transition-new(field) {
   height: 100%;
   object-fit: cover;
   animation-duration: 0.9s;
 }
-::view-transition-old(sea):only-child {
+::view-transition-old(field):only-child {
   display: none;
 }
-::view-transition-new(sea):only-child {
+::view-transition-new(field):only-child {
   animation: none;
 }
 @keyframes menu-in {
