@@ -139,11 +139,6 @@ export const site = {
   /** The line set large beside the Vates wordmark. */
   vatesLine: "For the creators of the world.",
 
-  /** Beside the essays on the homepage. */
-  essays: {
-    intro: "Essays are the permanent record. Everything else is a snapshot of the present.",
-  },
-
   /** The About panel. */
   about: {
     label: { rest: "Jack Eliason", hover: "Builder & writer" },
