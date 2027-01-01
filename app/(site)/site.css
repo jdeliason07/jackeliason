@@ -681,8 +681,58 @@ form > .file {
   transition: transform 0.3s var(--ease);
 }
 .edit-button:hover {
-  transform: rotate(90deg);
   color: var(--white);
+}
+.edit-word,
+.author-only {
+  display: none;
+}
+.edit-plus {
+  transition: transform 0.3s var(--ease);
+}
+.edit-button:hover .edit-plus {
+  transform: rotate(90deg);
+}
+/* In the author's own browser it stays in the corner, and says what it does. */
+.is-author .edit-button {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 20;
+  gap: 0.45rem;
+  width: auto;
+  height: 3rem;
+  padding: 0 1.15rem 0 0.95rem;
+  border-radius: 99px;
+  background: var(--sun);
+  color: #14331f;
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: 0 0.5rem 1.25rem rgba(3, 20, 11, 0.4);
+}
+.is-author .edit-plus {
+  font-size: 1.35rem;
+}
+.is-author .edit-word {
+  display: inline;
+}
+.directory-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+.is-author .author-only {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border-radius: 99px;
+  background: var(--sun);
+  color: #14331f;
+  font-weight: 600;
+  text-decoration: none;
 }
 /* On paper, whatever the page behind it. */
 .edit-dialog {
@@ -2245,7 +2295,7 @@ html:is(.menu-shown, .panel-open) .edit-button {
   visibility: hidden;
 }
 html:has(.on-stage) .edit-button {
-  right: calc(var(--column) + 0.75rem);
+  right: calc(var(--column) + 0.75rem + env(safe-area-inset-right));
 }
 @media (min-width: 900px) {
   .js .directory {

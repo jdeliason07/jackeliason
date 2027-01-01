@@ -6,8 +6,9 @@ import { kinds, type Kind } from "@/lib/works/kinds";
 import PasswordForm from "./PasswordForm";
 
 /**
- * The small + in the corner. It opens the studio: for something new, or for the piece on this
- * page. The studio asks for the password first unless this browser is already signed in.
+ * The way into the studio: for something new, or for the piece on this page. To visitors it's a
+ * small + at the foot of the page. In the author's own browser (lib/author.ts) it's a button that
+ * stays in the corner and says what it does. The studio asks for the password first unless this browser is already signed in.
  */
 export default function EditButton({ kind = "essay", slug, now = false }: { kind?: Kind; slug?: string; now?: boolean }) {
   const router = useRouter();
@@ -29,7 +30,12 @@ export default function EditButton({ kind = "essay", slug, now = false }: { kind
   return (
     <>
       <button type="button" onClick={open} aria-label={label} className="edit-button">
-        <span aria-hidden="true">+</span>
+        <span className="edit-plus" aria-hidden="true">
+          +
+        </span>
+        <span className="edit-word" aria-hidden="true">
+          {slug || now ? "Edit" : "Write"}
+        </span>
       </button>
       <dialog
         ref={dialog}

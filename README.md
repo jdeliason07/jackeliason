@@ -75,7 +75,7 @@ Copy the matching file from `templates/` to start; each one lists every field it
 
 ## The studio
 
-`/write` opens the studio, as does the small **+** at the foot of each page. It asks for a password, then shows only the fields the format needs.
+`/write` opens the studio, as does the small **+** at the foot of most pages. Once you've signed in on a device, that **+** becomes a **Write** (or **Edit**) button that stays in the corner there, and the index has one too. Visitors never see those; signing out puts them away. The studio asks for a password, then shows only the fields the format needs.
 
 - **Preview** builds the real page in your browser. Nothing is sent anywhere.
 - **Save privately on this device** keeps a draft in this browser only. It doesn't follow you to another device, and clearing the browser's data deletes it. Export and restore are under "Drafts on this device".

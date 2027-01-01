@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteDraft, exportDrafts, listDrafts, restoreDrafts, saveDraft, type Format, type LocalDraft } from "@/lib/drafts";
+import { markAuthor } from "@/lib/author";
 import { allKinds, hrefOf, isKind, isSlug, kinds, refOf, slugify, type Kind } from "@/lib/works/kinds";
 import PasswordForm from "../PasswordForm";
 import type { Linked } from "../works/parts";
@@ -96,6 +97,7 @@ export default function Studio({ published }: { published: Published[] }) {
 
   const begin = useCallback(async () => {
     setState("ready");
+    markAuthor(true);
     setDrafts(listDrafts(localStorage));
     const { ok, data } = await api<{ works: { kind: Kind; slug: string }[]; now: boolean }>("/api/editor/works");
     if (ok) {
@@ -304,6 +306,7 @@ export default function Studio({ published }: { published: Published[] }) {
     if (!discardOk()) return;
     const { ok, data } = await api("/api/editor/session", { method: "DELETE" });
     if (!ok) return setTrouble({ message: data.error ?? "Couldn’t sign out." });
+    markAuthor(false);
     show(blank("essay", today()));
     begun.current = true;
     setState("locked");

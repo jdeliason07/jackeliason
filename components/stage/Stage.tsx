@@ -350,7 +350,13 @@ export default function Stage({ view }: { view: StageView }) {
             </section>
           ))}
         </div>
-        <WhereNext places={wanderings()} />
+        <div className="directory-foot">
+          <WhereNext places={wanderings()} />
+          {/* Shown only in the author's own browser (lib/author.ts). */}
+          <a className="author-only" href="/write">
+            Write
+          </a>
+        </div>
       </nav>
       <div className="panels">
         {site.ventures.map((venture) => {
