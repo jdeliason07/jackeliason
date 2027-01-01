@@ -2069,11 +2069,11 @@ html:has(.on-stage)::-webkit-scrollbar {
   .groups {
     flex: 1;
     grid-template-columns: minmax(0, 1.7fr) minmax(15rem, 1fr);
-    grid-template-rows: auto auto 1fr;
-    gap: 2rem clamp(2.5rem, 5vw, 5.5rem);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 1.75rem clamp(2.5rem, 5vw, 5.5rem);
   }
   .group.is-lead {
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
   }
   .is-lead .item-link {
     min-height: clamp(5rem, 15.5svh, 9rem);

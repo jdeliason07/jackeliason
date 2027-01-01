@@ -1,0 +1,15 @@
+/* The public version: the way in, and looking after a board that lives in the browser. */
+body:has(#gate:not([hidden])) #sky{opacity:.22}
+.gate-ways{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+#start-board{background:var(--hot);color:var(--on-hot)}
+.file{position:relative;overflow:hidden;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.file:focus-within{outline:2px solid currentColor;outline-offset:3px}
+.fine{font-size:14px;line-height:1.5;opacity:.85}
+.fine a{color:inherit}
+#your-board .fine{margin:0 0 10px}
+/* The rest of the site changes pages with view transitions, so this page takes part. */
+@view-transition{navigation:auto}
+::view-transition-old(root){display:none}
+::view-transition-new(root){animation:none}
+::view-transition-old(sea){display:none}

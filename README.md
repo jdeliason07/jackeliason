@@ -112,6 +112,18 @@ EDITOR_PASSWORD=test GITHUB_TOKEN=test GITHUB_API_URL=http://localhost:4600 npm 
 
 With reduced motion, without JavaScript, or when the browser asks to save data, it's a still page of the same photos and lines.
 
+## Daily Matrix
+
+`/matrix` is a planning board and guided planning session anyone can use. It's the code of [my-daily-matrix](https://github.com/jdeliason07/my-daily-matrix), built into `public/matrix` with no server behind it: each visitor's board lives in their own browser, dates follow their own time zone, and the page's security policy stops it talking to anyone but this site. `/matrix#plan` opens the planner.
+
+Don't edit `public/matrix` by hand. To bring in a new version of the board, check out that repository beside this one and run:
+
+```bash
+node scripts/sync-matrix.mjs ../my-daily-matrix
+```
+
+It stops with a message if something it needs to change has moved. What the public version adds is in `scripts/matrix`: the stand-in for the server (`board.js`), the first screen, and the copy, restore, and erase buttons in Settings. Its energy track was composed for this page by `scripts/matrix/energy.py`; the board's own isn't used, because where it came from isn't recorded.
+
 ## Identity, ventures, and links
 
 Everything about identity lives in `lib/config.ts`: name, description, email, ventures, social links, X handle, podcast, and newsletter. Components read from it; you should never need to edit a component to change who the site is about.

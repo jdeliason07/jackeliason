@@ -42,6 +42,13 @@ export function indexGroups(): IndexGroup[] {
       })),
     },
     {
+      name: "Tools to use",
+      entries: [
+        { title: "Daily Matrix", href: "/matrix", note: "Planning board" },
+        { title: "Plan your week", href: "/matrix#plan", note: "Guided session" },
+      ],
+    },
+    {
       name: "Elsewhere",
       entries: [...(has.library ? [{ title: "Library", href: "/library" }] : []), { title: "Contact", href: "/contact" }, { title: "Follow", href: "/contact#follow" }],
     },
