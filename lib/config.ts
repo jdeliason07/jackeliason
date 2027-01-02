@@ -72,14 +72,15 @@ export const site = {
     /** The headline, one entry per line. */
     statement: ["I’m Jack,", "and I just", "love life."],
     /**
-     * The photos behind it, one at a time; each visit opens on the next. They must be on the
+     * The photos behind it, one at a time; each visit opens on the next, and a first
+     * visit on the first one here. They must be on the
      * About timeline too. `upright` is the part to keep on a phone and `wide` on a computer, as
      * "across down": 0% is the left or top edge. Tall photos work best, with faces in the upper
      * half, because the headline sits over the bottom.
      */
     photos: [
-      { src: "/about/lake-powell.jpg", upright: "42% 0%", wide: "50% 62%" },
       { src: "/about/marathon.jpg", upright: "50% 0%", wide: "50% 12%" },
+      { src: "/about/lake-powell.jpg", upright: "42% 0%", wide: "50% 62%" },
       { src: "/about/race-against-cancers.jpg", upright: "50% 0%", wide: "50% 45%" },
       { src: "/about/slingshot.jpg", upright: "60% 0%", wide: "50% 40%" },
     ],
